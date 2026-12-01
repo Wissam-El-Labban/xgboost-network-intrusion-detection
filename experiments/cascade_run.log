@@ -1,0 +1,57 @@
+[   2.7s] train (96822, 64), test (82332, 64)
+[   2.7s] detector rows 24,447 (normal only); classifier rows 72,375
+[  20.3s] seed 0: detectors trained
+[  32.2s] seed 0 known : xgb 0.832, ae 0.538, iforest 0.001, xgb|ae 0.811, xgb|iforest 0.804, xgb+ae_feat 0.803
+[  36.4s] seed 0 only Generic  known: xgb 0.690, ae 0.414, iforest 0.125, xgb|ae 0.662, xgb|iforest 0.645, xgb+ae_feat 0.672  (recall @5% FA)
+[  45.1s] seed 0 only Exploits known: xgb 0.802, ae 0.715, iforest 0.589, xgb|ae 0.783, xgb|iforest 0.775, xgb+ae_feat 0.798  (recall @5% FA)
+[  51.3s] seed 0 only DoS      known: xgb 0.842, ae 0.635, iforest 0.494, xgb|ae 0.814, xgb|iforest 0.801, xgb+ae_feat 0.825  (recall @5% FA)
+[  60.3s] seed 0 only Fuzzers  known: xgb 0.269, ae 0.707, iforest 0.520, xgb|ae 0.705, xgb|iforest 0.204, xgb+ae_feat 0.310  (recall @5% FA)
+[  75.4s] seed 1: detectors trained
+[  88.0s] seed 1 known : xgb 0.833, ae 0.574, iforest 0.001, xgb|ae 0.809, xgb|iforest 0.803, xgb+ae_feat 0.819
+[  92.1s] seed 1 only Generic  known: xgb 0.692, ae 0.429, iforest 0.189, xgb|ae 0.664, xgb|iforest 0.639, xgb+ae_feat 0.689  (recall @5% FA)
+[ 100.4s] seed 1 only Exploits known: xgb 0.811, ae 0.718, iforest 0.622, xgb|ae 0.786, xgb|iforest 0.779, xgb+ae_feat 0.785  (recall @5% FA)
+[ 106.2s] seed 1 only DoS      known: xgb 0.841, ae 0.644, iforest 0.522, xgb|ae 0.807, xgb|iforest 0.799, xgb+ae_feat 0.829  (recall @5% FA)
+[ 115.2s] seed 1 only Fuzzers  known: xgb 0.325, ae 0.720, iforest 0.559, xgb|ae 0.722, xgb|iforest 0.242, xgb+ae_feat 0.230  (recall @5% FA)
+[ 131.7s] seed 2: detectors trained
+[ 143.5s] seed 2 known : xgb 0.834, ae 0.622, iforest 0.000, xgb|ae 0.810, xgb|iforest 0.802, xgb+ae_feat 0.820
+[ 147.8s] seed 2 only Generic  known: xgb 0.683, ae 0.420, iforest 0.142, xgb|ae 0.653, xgb|iforest 0.640, xgb+ae_feat 0.683  (recall @5% FA)
+[ 156.5s] seed 2 only Exploits known: xgb 0.798, ae 0.717, iforest 0.577, xgb|ae 0.782, xgb|iforest 0.774, xgb+ae_feat 0.800  (recall @5% FA)
+[ 162.7s] seed 2 only DoS      known: xgb 0.842, ae 0.639, iforest 0.484, xgb|ae 0.808, xgb|iforest 0.802, xgb+ae_feat 0.827  (recall @5% FA)
+[ 171.8s] seed 2 only Fuzzers  known: xgb 0.344, ae 0.712, iforest 0.514, xgb|ae 0.714, xgb|iforest 0.234, xgb+ae_feat 0.238  (recall @5% FA)
+[ 171.8s] summary, mean over seeds (recall @1% FA | @5% FA):
+[ 171.8s]   known
+[ 171.8s]     xgb          0.833 ± 0.001 | 0.897 ± 0.000
+[ 171.8s]     ae           0.578 ± 0.035 | 0.651 ± 0.004
+[ 171.8s]     iforest      0.001 ± 0.000 | 0.479 ± 0.020
+[ 171.8s]     xgb|ae       0.810 ± 0.001 | 0.882 ± 0.001
+[ 171.8s]     xgb|iforest  0.803 ± 0.001 | 0.875 ± 0.001
+[ 171.8s]     xgb+ae_feat  0.814 ± 0.008 | 0.877 ± 0.000
+[ 171.8s]   only Generic known
+[ 171.8s]     xgb          0.587 ± 0.006 | 0.688 ± 0.004
+[ 171.8s]     ae           0.377 ± 0.003 | 0.421 ± 0.006
+[ 171.8s]     iforest      0.001 ± 0.001 | 0.152 ± 0.027
+[ 171.8s]     xgb|ae       0.556 ± 0.003 | 0.660 ± 0.005
+[ 171.8s]     xgb|iforest  0.536 ± 0.007 | 0.641 ± 0.003
+[ 171.8s]     xgb+ae_feat  0.493 ± 0.029 | 0.681 ± 0.007
+[ 171.8s]   only Exploits known
+[ 171.8s]     xgb          0.761 ± 0.001 | 0.804 ± 0.005
+[ 171.8s]     ae           0.647 ± 0.045 | 0.717 ± 0.001
+[ 171.8s]     iforest      0.001 ± 0.000 | 0.596 ± 0.019
+[ 171.8s]     xgb|ae       0.748 ± 0.009 | 0.784 ± 0.002
+[ 171.8s]     xgb|iforest  0.739 ± 0.015 | 0.776 ± 0.002
+[ 171.8s]     xgb+ae_feat  0.643 ± 0.094 | 0.794 ± 0.006
+[ 171.8s]   only DoS known
+[ 171.8s]     xgb          0.778 ± 0.001 | 0.842 ± 0.000
+[ 171.8s]     ae           0.562 ± 0.038 | 0.639 ± 0.004
+[ 171.8s]     iforest      0.000 ± 0.000 | 0.500 ± 0.016
+[ 171.8s]     xgb|ae       0.755 ± 0.004 | 0.809 ± 0.003
+[ 171.8s]     xgb|iforest  0.752 ± 0.003 | 0.801 ± 0.001
+[ 171.8s]     xgb+ae_feat  0.493 ± 0.153 | 0.827 ± 0.002
+[ 171.8s]   only Fuzzers known
+[ 171.8s]     xgb          0.187 ± 0.000 | 0.313 ± 0.032
+[ 171.8s]     ae           0.634 ± 0.040 | 0.713 ± 0.005
+[ 171.8s]     iforest      0.000 ± 0.000 | 0.531 ± 0.020
+[ 171.8s]     xgb|ae       0.427 ± 0.103 | 0.713 ± 0.007
+[ 171.8s]     xgb|iforest  0.180 ± 0.001 | 0.227 ± 0.017
+[ 171.8s]     xgb+ae_feat  0.198 ± 0.001 | 0.260 ± 0.036
+[ 171.8s] done, wrote /home/wissam/ml-project/experiments/cascade_results.json

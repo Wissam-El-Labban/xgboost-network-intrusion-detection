@@ -1,0 +1,47 @@
+{
+  "A_mlp_binary": {
+    "macro_f1": 0.8111,
+    "roc_auc": 0.9682,
+    "false_alarm@0.5": 0.3746,
+    "recall@5pct_false_alarm": 0.8417
+  },
+  "A_xgb_binary": {
+    "macro_f1": 0.8206,
+    "roc_auc": 0.978,
+    "false_alarm@0.5": 0.3602,
+    "recall@5pct_false_alarm": 0.8969
+  },
+  "B_xgb_hybrid_binary": {
+    "macro_f1": 0.8109,
+    "roc_auc": 0.9752,
+    "false_alarm@0.5": 0.3801,
+    "recall@5pct_false_alarm": 0.8723
+  },
+  "B_ae_only_binary": {
+    "macro_f1": 0.3194,
+    "roc_auc": 0.897,
+    "false_alarm@0.5": 0.0,
+    "recall@5pct_false_alarm": 0.6697
+  },
+  "C_zero_day": {
+    "only_Generic_known": {
+      "xgb": 0.6954,
+      "xgb+ae": 0.6837,
+      "mlp": 0.6072,
+      "ae_only": 0.4513
+    },
+    "only_Exploits_known": {
+      "xgb": 0.7978,
+      "xgb+ae": 0.7694,
+      "mlp": 0.7844,
+      "ae_only": 0.7247
+    },
+    "only_DoS_known": {
+      "xgb": 0.8422,
+      "xgb+ae": 0.8087,
+      "mlp": 0.6523,
+      "ae_only": 0.6589
+    }
+  },
+  "runtime_seconds": 56.8
+}
