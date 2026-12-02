@@ -68,10 +68,56 @@ Run the setup B steps one at a time: each loads the full dataset.
 Steps 1–3 print a timestamped log; the committed logs are `experiments/*.log`.
 Seeds are fixed (0, 1, 2), so reruns reproduce the saved numbers up to small CPU threading differences.
 
+## Live container-network test (`lab/`)
+
+A stretch test of the thesis: does the 2015-trained detector transfer to a *different* network, and
+does giving the autoencoder its own vote (the OR rule) catch **modern** attacks a 2015 model has
+never seen? An isolated Docker lab generates benign traffic plus seven labelled attack scenarios,
+we extract UNSW-style flows from the pcaps, and score them with a model retrained on only the
+features a pcap can reproduce.
+
+**Topology.** One image (`lab/Dockerfile`, Ubuntu 22.04) runs three containers on an `internal`
+bridge `172.30.0.0/24` — **victim** (.10: nginx HTTP/HTTPS, dnsmasq, sshd), **client** (.20: benign
+web/DNS/SSH loop), **attacker** (.30). `internal: true` leaves the containers with no route to the
+internet, the host, or the EC2 metadata endpoint; `run_lab.sh` asserts this before capturing. Packets
+are captured host-side on `br-idslab`, so no privileged capture container is needed.
+
+**Scenarios.** 2015-era: nmap SYN scan, hping3 SYN flood, hydra SSH guessing, slowloris. Modern:
+HTTPS C2 beaconing, DNS-tunnel exfiltration, low-and-slow credential stuffing. All run at benign
+intensity against the throwaway victim only; no malware or real exploits. Each prints its time window
+and source IP to `lab/windows.jsonl`, so labels are exact.
+
+**The portable feature set.** UNSW-NB15's 47 features cannot be reproduced from a pcap. We define a
+subset that can be (`PORTABLE` in `src/common.py`: `dur`, byte/packet counts, loads, mean sizes,
+inter-packet times, TCP handshake RTTs, plus `proto/service/state`) and retrain setup B on only those
+(`B_portable`). TTL, TCP window/sequence, L7 and `ct_*` connection-count features are excluded;
+`results_B_portable.json` measures what that restriction costs on UNSW itself.
+
+```bash
+.venv/bin/python experiments/final_run.py --setup B_portable      # cost of the portable subset on UNSW
+.venv/bin/python experiments/train_portable_model.py              # -> experiments/portable_model.pkl
+sudo lab/run_lab.sh                                               # ~40 min; pcaps + windows.jsonl (needs docker, tcpdump)
+.venv/bin/python lab/extract_flows.py                             # pcaps -> lab/flows.parquet
+.venv/bin/python experiments/lab_score.py                         # -> experiments/lab_results.json
+.venv/bin/python scripts/make_lab_notebook.py
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/lab.ipynb
+```
+
+Scored two ways: **as_is** (the UNSW model, encoding and thresholds unchanged — raw transfer) and
+**calibrated** (keep XGBoost, re-fit the autoencoder and thresholds on the lab's own normal baseline —
+a realistic deployment). `notebooks/lab.ipynb` reports recall per scenario and era, the alarm-source
+split, and the UNSW-vs-lab transfer gap.
+
+**Honest limitations.** A few-container lab is not a real network, so absolute numbers mean little —
+the 2015-vs-modern contrast is the result. The portable model is weaker than full setup B by
+construction. Labelling is by attacker IP and time window. There are no `ct_*`/L7 features, and the
+encrypted modern attacks (C2, credential stuffing) expose little to a flow-based detector — itself a
+finding. Raw pcaps are gitignored; `lab/flows.parquet` is committed so the scoring is reproducible.
+
 ## Layout
 
 ```
-src/common.py               data loading (setups A, A_clean, B, B_nottl), models, threshold and OR-rule scoring
+src/common.py               data loading (setups A, A_clean, B, B_nottl, B_portable), models, threshold and OR-rule scoring
 experiments/final_run.py    main binary experiment: known + unseen attacks, OR rule, budget split
 experiments/multiclass.py   10-class experiment with class weights and per-class scaling
 experiments/shap_analysis.py SHAP explanations (setups B and B_nottl)
@@ -80,6 +126,11 @@ notebooks/results.ipynb     tables and figures from the saved results (no retrai
 scripts/download_data.py    data download from Hugging Face mirrors
 scripts/make_*_notebook.py  generators for the two notebooks
 figures/                    generated figures
+lab/                        isolated Docker intrusion-detection lab: image, compose, attack scripts,
+                            run_lab.sh orchestrator, extract_flows.py (pcap -> UNSW-style flows)
+experiments/train_portable_model.py, lab_score.py
+                            portable model for the lab, and lab scoring in both deployment modes
+notebooks/lab.ipynb         live container-network test: 2015-era vs modern attack recall
 pilot/, experiments/cascade_test.py
                             Phase 2 pilot scripts and their results, kept unchanged as a record
 ```
