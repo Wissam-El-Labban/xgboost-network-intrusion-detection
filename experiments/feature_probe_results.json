@@ -1,0 +1,185 @@
+{
+  "separability": {
+    "c2_beacon": {
+      "best_portable": {
+        "feature": "dmeansz",
+        "auc": 0.9115
+      },
+      "best_enriched": {
+        "feature": "grp_gap_cv",
+        "auc": 1.0
+      },
+      "enriched_per_feature": {
+        "grp_gap_cv": 1.0,
+        "grp_conn_count": 1.0,
+        "grp_gap_mean": 0.8323,
+        "grp_sbytes_cv": 0.8323,
+        "dns_qname_entropy": 0.5922,
+        "dns_qname_len": 0.5922,
+        "dns_qcount": 0.5922,
+        "src_sz_cv": 0.5439
+      }
+    },
+    "dns_tunnel": {
+      "best_portable": {
+        "feature": "Dload",
+        "auc": 0.9678
+      },
+      "best_enriched": {
+        "feature": "grp_gap_cv",
+        "auc": 1.0
+      },
+      "enriched_per_feature": {
+        "grp_gap_cv": 1.0,
+        "grp_conn_count": 1.0,
+        "grp_gap_mean": 1.0,
+        "grp_sbytes_cv": 0.6479,
+        "dns_qname_entropy": 0.9999,
+        "dns_qname_len": 0.9995,
+        "dns_qcount": 0.9094,
+        "src_sz_cv": 0.9075
+      }
+    },
+    "cred_stuffing": {
+      "best_portable": {
+        "feature": "dmeansz",
+        "auc": 0.9079
+      },
+      "best_enriched": {
+        "feature": "grp_gap_cv",
+        "auc": 1.0
+      },
+      "enriched_per_feature": {
+        "grp_gap_cv": 1.0,
+        "grp_conn_count": 1.0,
+        "grp_gap_mean": 0.8323,
+        "grp_sbytes_cv": 0.8323,
+        "dns_qname_entropy": 0.5922,
+        "dns_qname_len": 0.5922,
+        "dns_qcount": 0.5922,
+        "src_sz_cv": 0.5255
+      }
+    },
+    "nmap_scan": {
+      "best_portable": {
+        "feature": "sbytes",
+        "auc": 0.9997
+      },
+      "best_enriched": {
+        "feature": "grp_conn_count",
+        "auc": 1.0
+      },
+      "enriched_per_feature": {
+        "grp_gap_cv": 0.9987,
+        "grp_conn_count": 1.0,
+        "grp_gap_mean": 0.9991,
+        "grp_sbytes_cv": 0.9581,
+        "dns_qname_entropy": 0.5922,
+        "dns_qname_len": 0.5922,
+        "dns_qcount": 0.5922,
+        "src_sz_cv": 0.9074
+      }
+    },
+    "slowloris": {
+      "best_portable": {
+        "feature": "smeansz",
+        "auc": 0.9489
+      },
+      "best_enriched": {
+        "feature": "grp_gap_cv",
+        "auc": 1.0
+      },
+      "enriched_per_feature": {
+        "grp_gap_cv": 1.0,
+        "grp_conn_count": 0.6479,
+        "grp_gap_mean": 1.0,
+        "grp_sbytes_cv": 0.6479,
+        "dns_qname_entropy": 0.5922,
+        "dns_qname_len": 0.5922,
+        "dns_qcount": 0.5922,
+        "src_sz_cv": 0.7337
+      }
+    }
+  },
+  "autoencoder": {
+    "portable": {
+      "c2_beacon": {
+        "1pct": 0.0,
+        "5pct": 0.5333
+      },
+      "dns_tunnel": {
+        "1pct": 0.9723,
+        "5pct": 0.9976
+      },
+      "cred_stuffing": {
+        "1pct": 0.0,
+        "5pct": 0.0
+      },
+      "nmap_scan": {
+        "1pct": 0.9987,
+        "5pct": 1.0
+      },
+      "slowloris": {
+        "1pct": 0.9405,
+        "5pct": 0.9836
+      },
+      "_false_alarm": {
+        "1pct": 0.0089,
+        "5pct": 0.0488
+      }
+    },
+    "enriched": {
+      "c2_beacon": {
+        "1pct": 1.0,
+        "5pct": 1.0
+      },
+      "dns_tunnel": {
+        "1pct": 1.0,
+        "5pct": 1.0
+      },
+      "cred_stuffing": {
+        "1pct": 1.0,
+        "5pct": 1.0
+      },
+      "nmap_scan": {
+        "1pct": 1.0,
+        "5pct": 1.0
+      },
+      "slowloris": {
+        "1pct": 1.0,
+        "5pct": 1.0
+      },
+      "_false_alarm": {
+        "1pct": 0.0092,
+        "5pct": 0.047
+      }
+    }
+  },
+  "portable_features": [
+    "dur",
+    "sbytes",
+    "dbytes",
+    "Spkts",
+    "Dpkts",
+    "Sload",
+    "Dload",
+    "smeansz",
+    "dmeansz",
+    "Sintpkt",
+    "Dintpkt",
+    "tcprtt",
+    "synack",
+    "ackdat"
+  ],
+  "enriched_features": [
+    "grp_gap_cv",
+    "grp_conn_count",
+    "grp_gap_mean",
+    "grp_sbytes_cv",
+    "dns_qname_entropy",
+    "dns_qname_len",
+    "dns_qcount",
+    "src_sz_cv"
+  ],
+  "note": "Lab-internal diagnostic; group features are near-constant within a scenario, so framing (B) is univariate (no trained model) and (A) is unsupervised."
+}

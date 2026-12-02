@@ -46,7 +46,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from IPython.display import display
+from IPython.display import Image, display
 
 ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
 EXP, FIG = ROOT / "experiments", ROOT / "figures"
@@ -193,6 +193,55 @@ comp = pd.DataFrame({
 })
 display(comp.round(3))
 print("\\nPortable model keeps", PORT["setup"]["n_features"], "encoded features vs full setup B.")
+""")
+
+md("""
+## Is the modern-attack miss a feature problem or a label problem?
+
+The transfer test missed the modern attacks — but so did the **autoencoder**, which flags anything
+unlike normal *without ever training on attacks*. That argues the limit is the **feature
+representation**, not the training labels: in portable flow space these attacks look like normal
+HTTPS/DNS traffic. To test it, `experiments/feature_probe.py` re-extracts the *same* pcaps with a few
+extra features a flow meter can compute — connection-timing regularity (`grp_gap_cv`, low for a
+clockwork beacon), connection count, request-size uniformity, and DNS query-name length/entropy
+(high for tunnelling) — and asks whether the modern attacks become separable.
+
+This is a **lab-internal diagnostic** (these features don't exist in UNSW-NB15, so it can't use the
+transfer pipeline). Two honest framings vs the normal baseline: (A) an **autoencoder** trained only on
+normal-baseline flows, recall at a 5% budget in portable vs portable+enriched space; and (B) the
+**single-feature separability** (univariate ROC-AUC, no trained model) of the best portable vs the best
+enriched feature.
+""")
+
+code("""
+FP = json.loads((EXP / "feature_probe_results.json").read_text())
+SC = ["c2_beacon", "dns_tunnel", "cred_stuffing", "nmap_scan", "slowloris"]
+ae_tab = pd.DataFrame({
+    "AE portable @5%": {s: FP["autoencoder"]["portable"][s]["5pct"] for s in SC},
+    "AE +enriched @5%": {s: FP["autoencoder"]["enriched"][s]["5pct"] for s in SC},
+    "best portable feat": {s: f'{FP["separability"][s]["best_portable"]["feature"]} ({FP["separability"][s]["best_portable"]["auc"]:.2f})' for s in SC},
+    "best enriched feat": {s: f'{FP["separability"][s]["best_enriched"]["feature"]} ({FP["separability"][s]["best_enriched"]["auc"]:.2f})' for s in SC},
+})
+display(ae_tab)
+for f in ["feature_probe_ae_recall.png", "feature_probe_distributions.png", "feature_probe_auc.png"]:
+    display(Image(str(FIG / f)))
+""")
+
+md("""
+**Reading it.** The autoencoder is the honest test (it never sees attack labels). In portable space it
+catches **C2 beacon 0.53** and **credential stuffing 0.00**; adding the enriched features takes both to
+**1.00**, with the 2015-era controls unchanged. So for those two, the miss is squarely a *feature*
+problem — the signal (a regular beacon, uniform request sizes) simply wasn't in the portable set.
+
+DNS tunnelling is a useful contrast: the portable autoencoder already caught it (~1.00), because a
+flood of tiny DNS queries is anomalous in plain flow statistics — its earlier transfer miss was mostly
+calibration/distribution-shift, not blindness. The DNS-entropy feature just makes it unmistakable.
+
+Caveat: the single-feature AUCs (framing B) look high even for portable features because they
+cherry-pick the one best feature in isolation; the multivariate autoencoder can't actually use that
+weak signal (hence 0.53 / 0.00). And because this is a small synthetic lab with regular benign traffic,
+the separation is cleaner than a real network would give — the point is *directional* (the signal is
+pcap-computable and was omitted), not the absolute numbers.
 """)
 
 # assemble

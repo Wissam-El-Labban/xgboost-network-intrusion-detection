@@ -109,6 +109,17 @@ Scored two ways: **as_is** (the UNSW model, encoding and thresholds unchanged �
 a realistic deployment). `notebooks/lab.ipynb` reports recall per scenario and era, the alarm-source
 split, and the UNSW-vs-lab transfer gap.
 
+**Feature vs. label diagnostic.** The autoencoder — which flags anything unlike normal without ever
+training on attacks — also missed the modern attacks, which argues the limit is the *feature
+representation*, not the training labels. `experiments/feature_probe.py` re-extracts the same pcaps
+(`lab/extract_flows.py --enriched` → `lab/flows_enriched.parquet`) with a few features a flow meter can
+compute — connection-timing regularity, request-size uniformity, DNS query-name length/entropy — and
+runs a lab-internal test (these features aren't in UNSW-NB15, so the transfer pipeline can't use them).
+An autoencoder trained only on normal baseline flows goes from catching C2 beacon 0.53 / credential
+stuffing 0.00 in portable space to **1.00 / 1.00** once the enriched features are added, confirming the
+signal was pcap-computable and simply omitted. DNS tunnelling was already caught in portable space, so
+its transfer miss was calibration, not blindness — an honest per-attack distinction.
+
 **Honest limitations.** A few-container lab is not a real network, so absolute numbers mean little —
 the 2015-vs-modern contrast is the result. The portable model is weaker than full setup B by
 construction. Labelling is by attacker IP and time window. There are no `ct_*`/L7 features, and the
@@ -131,6 +142,8 @@ lab/                        isolated Docker intrusion-detection lab: image, comp
                             run_lab.sh orchestrator, extract_flows.py (pcap -> UNSW-style flows)
 experiments/train_portable_model.py, lab_score.py
                             portable model for the lab, and lab scoring in both deployment modes
+experiments/feature_probe.py
+                            feature-vs-label diagnostic on enriched pcap features (lab-internal)
 notebooks/lab.ipynb         live container-network test: 2015-era vs modern attack recall
 pilot/, experiments/cascade_test.py
                             Phase 2 pilot scripts and their results, kept unchanged as a record

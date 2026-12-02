@@ -25,9 +25,11 @@ falls inside an attack window gets that scenario/era/attack_cat; everything else
 Usage:  python lab/extract_flows.py           (reads lab/pcaps/*.pcap, lab/windows.jsonl)
 Output: lab/flows.parquet
 """
+import argparse
 import json
+import math
 import socket
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import dpkt
@@ -50,10 +52,19 @@ def ip_str(b):
     return socket.inet_ntoa(b)
 
 
+def shannon_entropy(s):
+    """Shannon entropy (bits/char) of a string — high for encoded/tunnelled DNS names."""
+    if not s:
+        return 0.0
+    n = len(s)
+    return -sum(c / n * math.log2(c / n) for c in Counter(s).values())
+
+
 class Flow:
     __slots__ = ("proto", "sip", "sp", "dip", "dp", "first", "last",
                  "spkts", "dpkts", "sbytes", "dbytes", "s_times", "d_times",
-                 "saw_fin", "saw_rst", "syn_t", "synack_t", "ack_t", "established")
+                 "saw_fin", "saw_rst", "syn_t", "synack_t", "ack_t", "established",
+                 "s_sizes", "dns_names")
 
     def __init__(self, proto, sip, sp, dip, dp, t):
         self.proto, self.sip, self.sp, self.dip, self.dp = proto, sip, sp, dip, dp
@@ -62,11 +73,15 @@ class Flow:
         self.s_times, self.d_times = [], []
         self.saw_fin = self.saw_rst = self.established = False
         self.syn_t = self.synack_t = self.ack_t = None
+        self.s_sizes = []        # source-side per-packet IP sizes (enriched only)
+        self.dns_names = []      # query names seen in this flow (enriched only)
 
-    def add(self, t, fwd, iplen, tcp):
+    def add(self, t, fwd, iplen, tcp, store_size=False):
         self.last = t
         if fwd:
             self.spkts += 1; self.sbytes += iplen; self.s_times.append(t)
+            if store_size:
+                self.s_sizes.append(iplen)
         else:
             self.dpkts += 1; self.dbytes += iplen; self.d_times.append(t)
         if tcp is not None:
@@ -97,7 +112,7 @@ class Flow:
         # the server port is the lower of the two (well-known services sit on low ports)
         return SERVICES.get(min(self.sp, self.dp), "-")
 
-    def record(self):
+    def record(self, enriched=False):
         dur = max(self.last - self.first, 0.0)
         synack = (self.synack_t - self.syn_t) if (self.syn_t and self.synack_t) else 0.0
         ackdat = (self.ack_t - self.synack_t) if (self.synack_t and self.ack_t) else 0.0
@@ -105,7 +120,7 @@ class Flow:
 
         def intpkt(times):  # mean inter-arrival in ms
             return float(np.mean(np.diff(sorted(times))) * 1000.0) if len(times) > 1 else 0.0
-        return {
+        rec = {
             "proto": self.proto, "service": self.service(), "state": self.state(),
             "dur": dur,
             "sbytes": float(self.sbytes), "dbytes": float(self.dbytes),
@@ -119,6 +134,21 @@ class Flow:
             "is_sm_ips_ports": float(self.sip == self.dip and self.sp == self.dp),
             "_sip": self.sip, "_dip": self.dip, "_first": self.first,
         }
+        if enriched:
+            s = np.array(self.s_sizes, dtype="float64")
+            names = self.dns_names
+            ents = [shannon_entropy(n) for n in names]
+            lens = [len(n) for n in names]
+            rec.update({
+                # per-flow source-payload-size dispersion (uniform small payloads = beacon/stuffing)
+                "src_sz_cv": float(s.std() / s.mean()) if s.size > 1 and s.mean() > 0 else 0.0,
+                # per-flow DNS-name signals (encoded tunnelling -> long, high-entropy names)
+                "dns_qname_entropy": float(np.mean(ents)) if ents else 0.0,
+                "dns_qname_len": float(np.mean(lens)) if lens else 0.0,
+                "dns_qcount": float(len(names)),
+                "_server_port": min(self.sp, self.dp),
+            })
+        return rec
 
 
 def flow_key(proto, a_ip, a_p, b_ip, b_p):
@@ -128,7 +158,7 @@ def flow_key(proto, a_ip, a_p, b_ip, b_p):
     return (proto, b_ip, b_p, a_ip, a_p), False
 
 
-def extract_pcap(path):
+def extract_pcap(path, enriched=False):
     flows = {}        # key -> Flow (currently open)
     done = []
     with open(path, "rb") as fh:
@@ -160,12 +190,20 @@ def extract_pcap(path):
                 fl = Flow(proto, a_ip, a_p, b_ip, b_p, ts)
                 flows[key] = fl
                 fwd = (sip, sp) == (a_ip, a_p)
-            fl.add(ts, fwd, iplen, tcp)
+            fl.add(ts, fwd, iplen, tcp, store_size=enriched)
+            if enriched and proto == "udp" and (sp == 53 or dp == 53) and fwd:
+                try:
+                    dns = dpkt.dns.DNS(p.data)
+                    for q in dns.qd:
+                        name = q.name.decode() if isinstance(q.name, bytes) else q.name
+                        fl.dns_names.append(name)
+                except Exception:
+                    pass
             if proto == "tcp" and (fl.saw_rst or fl.saw_fin) and ts - fl.first > 0.001:
                 # close shortly after teardown so late ACKs still count
                 pass
     done.extend(flows.values())
-    return [f.record() for f in done]
+    return [f.record(enriched) for f in done]
 
 
 def label(df, windows):
@@ -181,13 +219,43 @@ def label(df, windows):
     return df
 
 
+def add_group_features(df):
+    """Cross-flow aggregates per (pcap, proto, host-pair, server-port): beacon regularity and
+    request-size uniformity. A clockwork C2 beacon has many connections with a low gap CV; a
+    DNS tunnel has a very high connection count to port 53. Computed within a pcap so windows
+    don't bleed together."""
+    pair = df[["_sip", "_dip"]].min(axis=1) + "|" + df[["_sip", "_dip"]].max(axis=1)
+    gkey = df["_pcap"] + "|" + df["proto"] + "|" + pair + "|" + df["_server_port"].astype(int).astype(str)
+    df["grp_conn_count"] = 0.0
+    df["grp_gap_cv"] = 0.0
+    df["grp_gap_mean"] = 0.0
+    df["grp_sbytes_cv"] = 0.0
+    for _, idx in df.groupby(gkey).groups.items():
+        sub = df.loc[idx]
+        n = len(sub)
+        starts = np.sort(sub["_first"].to_numpy())
+        gaps = np.diff(starts)
+        gap_cv = float(gaps.std() / gaps.mean()) if gaps.size >= 2 and gaps.mean() > 0 else 0.0
+        gap_mean = float(gaps.mean()) if gaps.size >= 1 else 0.0
+        sb = sub["sbytes"].to_numpy()
+        sb_cv = float(sb.std() / sb.mean()) if n >= 2 and sb.mean() > 0 else 0.0
+        df.loc[idx, "grp_conn_count"] = float(n)
+        df.loc[idx, "grp_gap_cv"] = gap_cv
+        df.loc[idx, "grp_gap_mean"] = gap_mean
+        df.loc[idx, "grp_sbytes_cv"] = sb_cv
+    return df
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--enriched", action="store_true",
+                    help="also compute beacon-timing/DNS-entropy features -> lab/flows_enriched.parquet")
+    args = ap.parse_args()
     windows = [json.loads(l) for l in (LAB / "windows.jsonl").read_text().splitlines() if l.strip()]
-    span = {w["scenario"]: w for w in windows}
     rows = []
     for pcap in sorted((LAB / "pcaps").glob("*.pcap")):
         name = pcap.stem
-        recs = extract_pcap(pcap)
+        recs = extract_pcap(pcap, enriched=args.enriched)
         for r in recs:
             r["_pcap"] = name
         rows.extend(recs)
@@ -196,12 +264,16 @@ def main():
     df = label(df, windows)
     # flows from the normal_baseline pcap are the calibration set
     df["is_baseline"] = df["_pcap"] == "normal_baseline"
-    df = df.drop(columns=["_sip", "_dip", "_first"])
-    out = LAB / "flows.parquet"
+    if args.enriched:
+        df = add_group_features(df)
+        df = df.drop(columns=["_sip", "_dip", "_first", "_server_port"])
+        out = LAB / "flows_enriched.parquet"
+    else:
+        df = df.drop(columns=["_sip", "_dip", "_first"])
+        out = LAB / "flows.parquet"
     df.to_parquet(out, index=False)
-    print(f"\nwrote {out}  ({len(df)} flows)")
+    print(f"\nwrote {out}  ({len(df)} flows, {df.shape[1]} columns)")
     print(df.groupby(["_pcap", "era", "label"]).size())
-    _ = span
     return df
 
 
