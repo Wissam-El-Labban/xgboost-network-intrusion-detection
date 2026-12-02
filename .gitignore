@@ -5,3 +5,6 @@ data/full/*.parquet
 # Python environments and caches
 .venv/
 __pycache__/
+
+# PDFs
+*.pdf
