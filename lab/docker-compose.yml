@@ -1,0 +1,40 @@
+# Isolated intrusion-detection lab. `internal: true` gives the containers no route out of
+# 172.30.0.0/24 (no internet, no host services, no cloud metadata endpoint). Traffic is
+# captured on the host side of the bridge (br-idslab) by run_lab.sh.
+name: idslab
+
+networks:
+  idslab:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.name: br-idslab
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+x-common: &common
+  image: idslab:latest
+  build: .
+  init: true
+
+services:
+  victim:
+    <<: *common
+    command: /usr/local/bin/victim.sh
+    networks:
+      idslab: {ipv4_address: 172.30.0.10}
+
+  client:
+    <<: *common
+    command: /usr/local/bin/client.sh
+    depends_on: [victim]
+    networks:
+      idslab: {ipv4_address: 172.30.0.20}
+
+  attacker:
+    <<: *common
+    command: sleep infinity
+    cap_add: [NET_RAW]
+    networks:
+      idslab: {ipv4_address: 172.30.0.30}

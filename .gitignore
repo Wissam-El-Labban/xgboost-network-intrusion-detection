@@ -8,3 +8,8 @@ __pycache__/
 
 # PDFs
 *.pdf
+
+# Lab packet captures (raw pcaps are large and regenerable; flows.parquet is kept).
+lab/pcaps/
+*.pcap
+lab/run_lab.out

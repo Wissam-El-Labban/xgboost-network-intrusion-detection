@@ -1,0 +1,8 @@
+{"scenario":"normal_baseline","era":"normal","start":1796186631.990666912,"end":1796187231.994887533,"src_ip":"172.30.0.30"}
+{"scenario":"nmap_scan","era":"era2015","start":1796187234.000034430,"end":1796187246.843860907,"src_ip":"172.30.0.30"}
+{"scenario":"syn_flood","era":"era2015","start":1796187263.851154153,"end":1796187294.020955515,"src_ip":"172.30.0.30"}
+{"scenario":"ssh_bruteforce","era":"era2015","start":1796187311.028112550,"end":1796187551.838875643,"src_ip":"172.30.0.30"}
+{"scenario":"slowloris","era":"era2015","start":1796187568.846185060,"end":1796187639.049784781,"src_ip":"172.30.0.30"}
+{"scenario":"c2_beacon","era":"modern","start":1796187656.056952580,"end":1796187836.940380654,"src_ip":"172.30.0.30"}
+{"scenario":"dns_tunnel","era":"modern","start":1796187853.947820497,"end":1796188034.100286109,"src_ip":"172.30.0.30"}
+{"scenario":"cred_stuffing","era":"modern","start":1796188051.107689996,"end":1796188231.816134716,"src_ip":"172.30.0.30"}
