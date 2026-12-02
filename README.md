@@ -5,7 +5,8 @@ Machine Learning final project (individual), fall 2026.
 **Question:** can an autoencoder trained only on normal traffic help XGBoost detect attack
 families it has never seen, and does it matter how the two models are combined?
 
-Dataset: [UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset) (Moustafa & Slay, 2015).
+Dataset: [UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset), created by the ACCS at
+UNSW Canberra (Moustafa & Slay, 2015) — see [Dataset and citation](#dataset-and-citation).
 Everything runs on a CPU; no GPU is needed.
 
 ## What is compared
@@ -149,3 +150,25 @@ pilot/, experiments/cascade_test.py
   session-based split for B) are kept under the git tag `results-v1`, e.g.
   `git diff results-v1 -- experiments/results_A.json`. Until that tag, setup B put the last 25 minutes
   of the January session (34,340 normal flows, stamped 01-23 UTC) in the test set.
+
+## Dataset and citation
+
+This project uses the **UNSW-NB15** dataset, created by the **Australian Centre for Cyber Security
+(ACCS) at UNSW Canberra** (the University of New South Wales campus at the Australian Defence Force
+Academy — not to be confused with the separate University of Canberra). The raw traffic was generated
+with the IXIA PerfectStorm tool and the flow features extracted with Argus and Bro/Zeek.
+Project page: <https://research.unsw.edu.au/projects/unsw-nb15-dataset>.
+
+UNSW-NB15 is publicly available for **research and academic use**; the authors ask that the following
+papers be cited. This repository obtains the data from third-party Hugging Face mirrors
+(`Mouwiya/UNSW-NB15` for the full set, `wwydmanski/UNSW-NB15` for the official split) rather than from
+UNSW directly — see `scripts/download_data.py`. The mirrors re-distribute the dataset but do not change
+its terms; credit is due to the ACCS / UNSW Canberra authors.
+
+> Moustafa, N. and Slay, J. (2015). *UNSW-NB15: a comprehensive data set for network intrusion
+> detection systems (UNSW-NB15 network data set).* In **2015 Military Communications and Information
+> Systems Conference (MilCIS)**, pp. 1–6. IEEE. doi:10.1109/MilCIS.2015.7348942
+
+> Moustafa, N. and Slay, J. (2016). *The evaluation of Network Anomaly Detection Systems: Statistical
+> analysis of the UNSW-NB15 data set and the comparison with the KDD99 data set.* **Information
+> Security Journal: A Global Perspective**, 25(1–3), pp. 18–31.
