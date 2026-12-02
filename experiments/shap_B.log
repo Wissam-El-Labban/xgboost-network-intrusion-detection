@@ -1,0 +1,9 @@
+[   20.0s] read train-00000-of-00002.parquet: 1,067,840 rows after dedup, 383,864 after sampling normals
+[   35.5s] read train-00001-of-00002.parquet: 498,433 rows after dedup, 199,545 after sampling normals
+[   42.0s] setup B: train (352129, 83), test (231181, 83)
+[   67.2s] autoencoder trained
+[  134.2s] XGBoost models trained
+[  144.3s] saved figures/shap_xgb_B.png
+[  153.3s] saved figures/shap_fused_B.png
+[  153.3s] AE features carry 47.9% of total |SHAP| in the fused model; total reconstruction error ranks #3 of 179
+[  153.3s] wrote /home/wissam/xgboost-network-instrusion-detection/experiments/shap_results_B.json
