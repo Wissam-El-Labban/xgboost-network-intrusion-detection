@@ -1,9 +1,9 @@
-[   22.3s] read train-00000-of-00002.parquet: 1,067,840 rows after dedup, 383,864 after sampling normals
-[   41.3s] read train-00001-of-00002.parquet: 498,433 rows after dedup, 199,545 after sampling normals
-[   45.6s] setup B: train (352129, 80), test (231181, 80)
-[   71.3s] autoencoder trained
-[  141.8s] XGBoost models trained
-[  154.0s] saved figures/shap_xgb_B_nottl.png
-[  165.1s] saved figures/shap_fused_B_nottl.png
-[  165.1s] AE features carry 67.3% of total |SHAP| in the fused model; total reconstruction error ranks #1 of 173
-[  165.1s] wrote /home/wissam/xgboost-network-instrusion-detection/experiments/shap_results_B_nottl.json
+[   10.2s] read train-00000-of-00002.parquet: 1,067,616 rows after dedup, 383,786 after sampling normals
+[   18.5s] read train-00001-of-00002.parquet: 498,433 rows after dedup, 199,545 after sampling normals
+[   22.7s] setup B: train (363980, 80), test (219254, 80)
+[   48.4s] autoencoder trained
+[  121.2s] XGBoost models trained
+[  133.5s] saved figures/shap_xgb_B_nottl.png
+[  145.2s] saved figures/shap_fused_B_nottl.png
+[  145.2s] AE features carry 65.6% of total |SHAP| in the fused model; total reconstruction error ranks #1 of 173
+[  145.2s] wrote /home/wissam/xgboost-network-instrusion-detection/experiments/shap_results_B_nottl.json

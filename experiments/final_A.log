@@ -1,46 +1,55 @@
-[    1.5s] setup A: train (96822, 64), test (82332, 64)
-[    1.5s] rows: detector 24,447 (normal only), validation 10,856 (3,636 normal), classifier 61,519, test 82,332
-[   16.1s] seed 0: detectors trained (12.81s AE, 0.57s IF)
-[   27.3s] seed 0 known  (val recall@1% | @5%): xgb 0.876|0.943, ae 0.612|0.750, xgb|ae@0.5 0.856|0.923, xgb|ae@0.9 0.873|0.941, xgb+ae_feat 0.859|0.934, mlp 0.812|0.914
-[   31.6s] seed 0 only Generic  known (val recall@5%): xgb 0.816, ae 0.584, xgb|ae@0.5 0.794, xgb|ae@0.7 0.812, xgb|ae@0.9 0.814, xgb|iforest@0.5 0.763, xgb+ae_feat 0.820, mlp 0.687
-[   39.3s] seed 0 only Exploits known (val recall@5%): xgb 0.869, ae 0.761, xgb|ae@0.5 0.852, xgb|ae@0.7 0.860, xgb|ae@0.9 0.865, xgb|iforest@0.5 0.843, xgb+ae_feat 0.864, mlp 0.838
-[   45.1s] seed 0 only DoS      known (val recall@5%): xgb 0.890, ae 0.741, xgb|ae@0.5 0.880, xgb|ae@0.7 0.888, xgb|ae@0.9 0.891, xgb|iforest@0.5 0.870, xgb+ae_feat 0.894, mlp 0.551
-[   53.2s] seed 0 only Fuzzers  known (val recall@5%): xgb 0.478, ae 0.808, xgb|ae@0.5 0.814, xgb|ae@0.7 0.809, xgb|ae@0.9 0.734, xgb|iforest@0.5 0.702, xgb+ae_feat 0.315, mlp 0.303
-[   67.5s] seed 1: detectors trained (12.11s AE, 0.7s IF)
-[   79.1s] seed 1 known  (val recall@1% | @5%): xgb 0.870|0.940, ae 0.649|0.732, xgb|ae@0.5 0.855|0.919, xgb|ae@0.9 0.872|0.939, xgb+ae_feat 0.859|0.929, mlp 0.785|0.905
-[   83.6s] seed 1 only Generic  known (val recall@5%): xgb 0.812, ae 0.554, xgb|ae@0.5 0.786, xgb|ae@0.7 0.806, xgb|ae@0.9 0.815, xgb|iforest@0.5 0.755, xgb+ae_feat 0.816, mlp 0.702
-[   91.5s] seed 1 only Exploits known (val recall@5%): xgb 0.872, ae 0.751, xgb|ae@0.5 0.852, xgb|ae@0.7 0.858, xgb|ae@0.9 0.869, xgb|iforest@0.5 0.841, xgb+ae_feat 0.866, mlp 0.814
-[   97.0s] seed 1 only DoS      known (val recall@5%): xgb 0.892, ae 0.723, xgb|ae@0.5 0.876, xgb|ae@0.7 0.885, xgb|ae@0.9 0.891, xgb|iforest@0.5 0.865, xgb+ae_feat 0.896, mlp 0.608
-[  105.0s] seed 1 only Fuzzers  known (val recall@5%): xgb 0.482, ae 0.792, xgb|ae@0.5 0.801, xgb|ae@0.7 0.798, xgb|ae@0.9 0.782, xgb|iforest@0.5 0.703, xgb+ae_feat 0.573, mlp 0.743
-[  119.3s] seed 2: detectors trained (12.43s AE, 0.59s IF)
-[  130.6s] seed 2 known  (val recall@1% | @5%): xgb 0.873|0.943, ae 0.646|0.749, xgb|ae@0.5 0.861|0.920, xgb|ae@0.9 0.873|0.942, xgb+ae_feat 0.857|0.938, mlp 0.824|0.910
-[  135.2s] seed 2 only Generic  known (val recall@5%): xgb 0.823, ae 0.582, xgb|ae@0.5 0.801, xgb|ae@0.7 0.819, xgb|ae@0.9 0.824, xgb|iforest@0.5 0.773, xgb+ae_feat 0.836, mlp 0.683
-[  143.4s] seed 2 only Exploits known (val recall@5%): xgb 0.869, ae 0.759, xgb|ae@0.5 0.851, xgb|ae@0.7 0.864, xgb|ae@0.9 0.868, xgb|iforest@0.5 0.840, xgb+ae_feat 0.869, mlp 0.803
-[  148.7s] seed 2 only DoS      known (val recall@5%): xgb 0.894, ae 0.741, xgb|ae@0.5 0.882, xgb|ae@0.7 0.888, xgb|ae@0.9 0.891, xgb|iforest@0.5 0.870, xgb+ae_feat 0.895, mlp 0.757
-[  157.0s] seed 2 only Fuzzers  known (val recall@5%): xgb 0.543, ae 0.806, xgb|ae@0.5 0.799, xgb|ae@0.7 0.801, xgb|ae@0.9 0.785, xgb|iforest@0.5 0.695, xgb+ae_feat 0.489, mlp 0.734
-[  157.2s] summary, mean ± std over seeds, val thresholds (recall @1% | @5% false alarms):
-[  157.2s]   known
-[  157.2s]     xgb              0.873 ± 0.003 | 0.942 ± 0.002   (actual test FA 0.025 | 0.155; oracle recall 0.842 | 0.894)
-[  157.2s]     xgb+ae_feat      0.858 ± 0.001 | 0.934 ± 0.003   (actual test FA 0.036 | 0.150; oracle recall 0.799 | 0.876)
-[  157.2s]     mlp              0.807 ± 0.016 | 0.910 ± 0.004   (actual test FA 0.033 | 0.158; oracle recall 0.771 | 0.830)
-[  157.2s]     ae               0.635 ± 0.017 | 0.744 ± 0.008   (actual test FA 0.028 | 0.133; oracle recall 0.545 | 0.666)
-[  157.2s]     iforest          0.002 ± 0.002 | 0.649 ± 0.009   (actual test FA 0.021 | 0.177; oracle recall 0.001 | 0.467)
-[  157.2s]     xgb|ae@0.5       0.857 ± 0.003 | 0.921 ± 0.001   (actual test FA 0.028 | 0.152; oracle recall 0.809 | 0.882)
-[  157.2s]     xgb|ae@0.7       0.867 ± 0.001 | 0.934 ± 0.001   (actual test FA 0.028 | 0.164; oracle recall 0.833 | 0.889)
-[  157.2s]     xgb|ae@0.9       0.873 ± 0.001 | 0.941 ± 0.001   (actual test FA 0.025 | 0.155; oracle recall 0.842 | 0.894)
-[  157.2s]     xgb|iforest@0.5  0.841 ± 0.007 | 0.913 ± 0.001   (actual test FA 0.014 | 0.145; oracle recall 0.803 | 0.873)
-[  157.2s]     xgb|iforest@0.7  0.860 ± 0.002 | 0.925 ± 0.001   (actual test FA 0.020 | 0.149; oracle recall 0.827 | 0.883)
-[  157.2s]     xgb|iforest@0.9  0.870 ± 0.003 | 0.937 ± 0.001   (actual test FA 0.023 | 0.144; oracle recall 0.839 | 0.892)
-[  157.2s]   unseen average
-[  157.2s]     xgb              0.638 ± 0.007 | 0.770 ± 0.009   (actual test FA 0.039 | 0.160; oracle recall 0.561 | 0.656)
-[  157.2s]     xgb+ae_feat      0.625 ± 0.001 | 0.761 ± 0.028   (actual test FA 0.042 | 0.158; oracle recall 0.378 | 0.633)
-[  157.2s]     mlp              0.477 ± 0.024 | 0.685 ± 0.065   (actual test FA 0.034 | 0.147; oracle recall 0.429 | 0.514)
-[  157.2s]     ae               0.609 ± 0.015 | 0.717 ± 0.008   (actual test FA 0.028 | 0.133; oracle recall 0.525 | 0.639)
-[  157.2s]     iforest          0.002 ± 0.002 | 0.628 ± 0.011   (actual test FA 0.021 | 0.177; oracle recall 0.001 | 0.432)
-[  157.2s]     xgb|ae@0.5       0.713 ± 0.022 | 0.832 ± 0.003   (actual test FA 0.037 | 0.156; oracle recall 0.620 | 0.734)
-[  157.2s]     xgb|ae@0.7       0.721 ± 0.021 | 0.841 ± 0.003   (actual test FA 0.040 | 0.167; oracle recall 0.622 | 0.735)
-[  157.2s]     xgb|ae@0.9       0.675 ± 0.020 | 0.836 ± 0.007   (actual test FA 0.035 | 0.162; oracle recall 0.606 | 0.715)
-[  157.2s]     xgb|iforest@0.5  0.586 ± 0.006 | 0.793 ± 0.002   (actual test FA 0.022 | 0.151; oracle recall 0.543 | 0.607)
-[  157.2s]     xgb|iforest@0.7  0.613 ± 0.007 | 0.760 ± 0.022   (actual test FA 0.030 | 0.157; oracle recall 0.551 | 0.631)
-[  157.2s]     xgb|iforest@0.9  0.630 ± 0.007 | 0.756 ± 0.007   (actual test FA 0.034 | 0.150; oracle recall 0.559 | 0.648)
-[  157.2s] wrote /home/wissam/xgboost-network-instrusion-detection/experiments/results_A.json
+[    0.6s] setup A: train (96822, 64), test (82332, 64)
+[    0.6s] rows: detector 24,447 (normal only), validation 10,856 (3,636 normal), classifier 61,519, test 82,332
+[   19.7s] seed 0: detectors trained (17.03s AE, 0.77s IF)
+[   68.4s] seed 0 known  (val recall@1% | @5%): xgb 0.876|0.943, ae 0.612|0.750, xgb|ae@0.5 0.856|0.923, xgb|ae@0.9 0.873|0.941, xgb+ae_feat 0.859|0.934, rf 0.864|0.940, rf+ae_feat 0.824|0.924, logreg 0.640|0.767, mlp 0.812|0.914
+[   68.4s] seed 0 default 0.5 threshold (macro-F1 / false alarms): xgb 0.821/0.359, xgb+ae_feat 0.813/0.376, rf 0.831/0.338, rf+ae_feat 0.815/0.371, logreg 0.780/0.403, mlp 0.799/0.399
+[   86.2s] seed 0 only Generic  known (val recall@5%): xgb 0.816, ae 0.584, xgb|ae@0.5 0.794, xgb|ae@0.7 0.812, xgb|ae@0.9 0.814, xgb|iforest@0.5 0.763, xgb+ae_feat 0.820, rf 0.838, logreg 0.622, mlp 0.687
+[  121.3s] seed 0 only Exploits known (val recall@5%): xgb 0.869, ae 0.761, xgb|ae@0.5 0.852, xgb|ae@0.7 0.860, xgb|ae@0.9 0.865, xgb|iforest@0.5 0.843, xgb+ae_feat 0.864, rf 0.869, logreg 0.272, mlp 0.838
+[  145.0s] seed 0 only DoS      known (val recall@5%): xgb 0.890, ae 0.741, xgb|ae@0.5 0.880, xgb|ae@0.7 0.888, xgb|ae@0.9 0.891, xgb|iforest@0.5 0.870, xgb+ae_feat 0.894, rf 0.890, logreg 0.422, mlp 0.551
+[  173.1s] seed 0 only Fuzzers  known (val recall@5%): xgb 0.478, ae 0.808, xgb|ae@0.5 0.814, xgb|ae@0.7 0.809, xgb|ae@0.9 0.734, xgb|iforest@0.5 0.702, xgb+ae_feat 0.315, rf 0.307, logreg 0.720, mlp 0.303
+[  191.9s] seed 1: detectors trained (16.47s AE, 0.61s IF)
+[  234.9s] seed 1 known  (val recall@1% | @5%): xgb 0.870|0.940, ae 0.649|0.732, xgb|ae@0.5 0.855|0.919, xgb|ae@0.9 0.872|0.939, xgb+ae_feat 0.859|0.929, rf 0.854|0.941, rf+ae_feat 0.807|0.925, logreg 0.640|0.767, mlp 0.785|0.905
+[  234.9s] seed 1 default 0.5 threshold (macro-F1 / false alarms): xgb 0.822/0.358, xgb+ae_feat 0.813/0.375, rf 0.830/0.339, rf+ae_feat 0.817/0.367, logreg 0.780/0.403, mlp 0.798/0.403
+[  248.7s] seed 1 only Generic  known (val recall@5%): xgb 0.812, ae 0.554, xgb|ae@0.5 0.786, xgb|ae@0.7 0.806, xgb|ae@0.9 0.815, xgb|iforest@0.5 0.755, xgb+ae_feat 0.816, rf 0.839, logreg 0.622, mlp 0.702
+[  274.5s] seed 1 only Exploits known (val recall@5%): xgb 0.872, ae 0.751, xgb|ae@0.5 0.852, xgb|ae@0.7 0.858, xgb|ae@0.9 0.869, xgb|iforest@0.5 0.841, xgb+ae_feat 0.866, rf 0.864, logreg 0.272, mlp 0.814
+[  291.1s] seed 1 only DoS      known (val recall@5%): xgb 0.892, ae 0.723, xgb|ae@0.5 0.876, xgb|ae@0.7 0.885, xgb|ae@0.9 0.891, xgb|iforest@0.5 0.865, xgb+ae_feat 0.896, rf 0.890, logreg 0.422, mlp 0.608
+[  311.5s] seed 1 only Fuzzers  known (val recall@5%): xgb 0.482, ae 0.792, xgb|ae@0.5 0.801, xgb|ae@0.7 0.798, xgb|ae@0.9 0.782, xgb|iforest@0.5 0.703, xgb+ae_feat 0.573, rf 0.341, logreg 0.720, mlp 0.743
+[  326.8s] seed 2: detectors trained (13.3s AE, 0.52s IF)
+[  365.5s] seed 2 known  (val recall@1% | @5%): xgb 0.873|0.943, ae 0.646|0.749, xgb|ae@0.5 0.861|0.920, xgb|ae@0.9 0.873|0.942, xgb+ae_feat 0.857|0.938, rf 0.860|0.945, rf+ae_feat 0.819|0.928, logreg 0.640|0.767, mlp 0.824|0.910
+[  365.5s] seed 2 default 0.5 threshold (macro-F1 / false alarms): xgb 0.821/0.359, xgb+ae_feat 0.809/0.383, rf 0.831/0.338, rf+ae_feat 0.810/0.381, logreg 0.780/0.403, mlp 0.816/0.357
+[  377.3s] seed 2 only Generic  known (val recall@5%): xgb 0.823, ae 0.582, xgb|ae@0.5 0.801, xgb|ae@0.7 0.819, xgb|ae@0.9 0.824, xgb|iforest@0.5 0.773, xgb+ae_feat 0.836, rf 0.836, logreg 0.622, mlp 0.683
+[  401.4s] seed 2 only Exploits known (val recall@5%): xgb 0.869, ae 0.759, xgb|ae@0.5 0.851, xgb|ae@0.7 0.864, xgb|ae@0.9 0.868, xgb|iforest@0.5 0.840, xgb+ae_feat 0.869, rf 0.872, logreg 0.272, mlp 0.803
+[  417.5s] seed 2 only DoS      known (val recall@5%): xgb 0.894, ae 0.741, xgb|ae@0.5 0.882, xgb|ae@0.7 0.888, xgb|ae@0.9 0.891, xgb|iforest@0.5 0.870, xgb+ae_feat 0.895, rf 0.889, logreg 0.422, mlp 0.757
+[  438.0s] seed 2 only Fuzzers  known (val recall@5%): xgb 0.543, ae 0.806, xgb|ae@0.5 0.799, xgb|ae@0.7 0.801, xgb|ae@0.9 0.785, xgb|iforest@0.5 0.695, xgb+ae_feat 0.489, rf 0.288, logreg 0.720, mlp 0.734
+[  438.3s] summary, mean ± std over seeds, val thresholds (recall @1% | @5% false alarms):
+[  438.3s]   known
+[  438.3s]     xgb              0.873 ± 0.003 | 0.942 ± 0.002   (actual test FA 0.025 | 0.155; oracle recall 0.842 | 0.894)
+[  438.3s]     xgb+ae_feat      0.858 ± 0.001 | 0.934 ± 0.003   (actual test FA 0.036 | 0.150; oracle recall 0.799 | 0.876)
+[  438.3s]     rf               0.859 ± 0.004 | 0.942 ± 0.002   (actual test FA 0.019 | 0.151; oracle recall 0.832 | 0.891)
+[  438.3s]     rf+ae_feat       0.817 ± 0.007 | 0.926 ± 0.002   (actual test FA 0.035 | 0.149; oracle recall 0.554 | 0.854)
+[  438.3s]     logreg           0.640 ± 0.000 | 0.767 ± 0.000   (actual test FA 0.033 | 0.161; oracle recall 0.573 | 0.653)
+[  438.3s]     mlp              0.807 ± 0.016 | 0.910 ± 0.004   (actual test FA 0.033 | 0.158; oracle recall 0.771 | 0.830)
+[  438.3s]     ae               0.635 ± 0.017 | 0.744 ± 0.008   (actual test FA 0.028 | 0.133; oracle recall 0.545 | 0.666)
+[  438.3s]     iforest          0.002 ± 0.002 | 0.649 ± 0.009   (actual test FA 0.021 | 0.177; oracle recall 0.001 | 0.467)
+[  438.3s]     xgb|ae@0.5       0.857 ± 0.003 | 0.921 ± 0.001   (actual test FA 0.028 | 0.152; oracle recall 0.809 | 0.882)
+[  438.3s]     xgb|ae@0.7       0.867 ± 0.001 | 0.934 ± 0.001   (actual test FA 0.028 | 0.164; oracle recall 0.833 | 0.889)
+[  438.3s]     xgb|ae@0.9       0.873 ± 0.001 | 0.941 ± 0.001   (actual test FA 0.025 | 0.155; oracle recall 0.842 | 0.894)
+[  438.3s]     xgb|iforest@0.5  0.841 ± 0.007 | 0.913 ± 0.001   (actual test FA 0.014 | 0.145; oracle recall 0.803 | 0.873)
+[  438.3s]     xgb|iforest@0.7  0.860 ± 0.002 | 0.925 ± 0.001   (actual test FA 0.020 | 0.149; oracle recall 0.827 | 0.883)
+[  438.3s]     xgb|iforest@0.9  0.870 ± 0.003 | 0.937 ± 0.001   (actual test FA 0.023 | 0.144; oracle recall 0.839 | 0.892)
+[  438.3s]   unseen average
+[  438.3s]     xgb              0.638 ± 0.007 | 0.770 ± 0.009   (actual test FA 0.039 | 0.160; oracle recall 0.561 | 0.656)
+[  438.3s]     xgb+ae_feat      0.625 ± 0.001 | 0.761 ± 0.028   (actual test FA 0.042 | 0.158; oracle recall 0.378 | 0.633)
+[  438.3s]     rf               0.621 ± 0.002 | 0.727 ± 0.005   (actual test FA 0.035 | 0.161; oracle recall 0.443 | 0.638)
+[  438.3s]     rf+ae_feat       0.595 ± 0.016 | 0.717 ± 0.002   (actual test FA 0.043 | 0.165; oracle recall 0.299 | 0.620)
+[  438.3s]     logreg           0.304 ± 0.000 | 0.509 ± 0.000   (actual test FA 0.030 | 0.139; oracle recall 0.255 | 0.342)
+[  438.3s]     mlp              0.477 ± 0.024 | 0.685 ± 0.065   (actual test FA 0.034 | 0.147; oracle recall 0.429 | 0.514)
+[  438.3s]     ae               0.609 ± 0.015 | 0.717 ± 0.008   (actual test FA 0.028 | 0.133; oracle recall 0.525 | 0.639)
+[  438.3s]     iforest          0.002 ± 0.002 | 0.628 ± 0.011   (actual test FA 0.021 | 0.177; oracle recall 0.001 | 0.432)
+[  438.3s]     xgb|ae@0.5       0.713 ± 0.022 | 0.832 ± 0.003   (actual test FA 0.037 | 0.156; oracle recall 0.620 | 0.734)
+[  438.3s]     xgb|ae@0.7       0.721 ± 0.021 | 0.841 ± 0.003   (actual test FA 0.040 | 0.167; oracle recall 0.622 | 0.735)
+[  438.3s]     xgb|ae@0.9       0.675 ± 0.020 | 0.836 ± 0.007   (actual test FA 0.035 | 0.162; oracle recall 0.606 | 0.715)
+[  438.3s]     xgb|iforest@0.5  0.586 ± 0.006 | 0.793 ± 0.002   (actual test FA 0.022 | 0.151; oracle recall 0.543 | 0.607)
+[  438.3s]     xgb|iforest@0.7  0.613 ± 0.007 | 0.760 ± 0.022   (actual test FA 0.030 | 0.157; oracle recall 0.551 | 0.631)
+[  438.3s]     xgb|iforest@0.9  0.630 ± 0.007 | 0.756 ± 0.007   (actual test FA 0.034 | 0.150; oracle recall 0.559 | 0.648)
+[  438.3s] wrote /home/wissam/xgboost-network-instrusion-detection/experiments/results_A.json

@@ -1,4 +1,5 @@
 {
+  "setup": "A",
   "classes": [
     "Analysis",
     "Backdoor",
@@ -11,6 +12,18 @@
     "Shellcode",
     "Worms"
   ],
+  "train_class_counts": {
+    "Analysis": 1119,
+    "Backdoor": 1121,
+    "DoS": 3369,
+    "Exploits": 19360,
+    "Fuzzers": 14082,
+    "Generic": 1800,
+    "Normal": 48894,
+    "Reconnaissance": 6000,
+    "Shellcode": 954,
+    "Worms": 123
+  },
   "seeds": [
     0,
     1,

@@ -3,129 +3,129 @@
   "sample": "equal numbers of normal and attack test flows",
   "xgb_top15_mean_abs_shap": [
     [
-      "ct_state_ttl",
-      4.9944
+      "sttl",
+      4.4649
     ],
     [
-      "sttl",
-      3.8074
+      "ct_state_ttl",
+      4.3079
     ],
     [
       "service_-",
-      0.7156
+      0.8389
     ],
     [
       "ct_srv_dst",
-      0.5909
+      0.5993
     ],
     [
       "smeansz",
-      0.4278
-    ],
-    [
-      "dbytes",
-      0.4045
-    ],
-    [
-      "ct_dst_sport_ltm",
-      0.4039
+      0.4209
     ],
     [
       "ct_srv_src",
-      0.3879
+      0.3464
     ],
     [
-      "sbytes",
-      0.344
-    ],
-    [
-      "Djit",
-      0.3276
-    ],
-    [
-      "dur",
-      0.2495
+      "ct_dst_sport_ltm",
+      0.3112
     ],
     [
       "Dload",
-      0.2495
+      0.2735
     ],
     [
-      "stcpb",
-      0.2219
+      "sbytes",
+      0.2731
+    ],
+    [
+      "dur",
+      0.264
+    ],
+    [
+      "dttl",
+      0.2524
+    ],
+    [
+      "dbytes",
+      0.2493
+    ],
+    [
+      "dtcpb",
+      0.2315
     ],
     [
       "synack",
-      0.2201
+      0.2245
     ],
     [
-      "dmeansz",
-      0.2116
+      "Sintpkt",
+      0.214
     ]
   ],
   "fused_top15_mean_abs_shap": [
     [
       "ct_state_ttl",
-      4.5053
+      3.675
     ],
     [
       "sttl",
-      2.2857
+      2.9835
     ],
     [
       "ae_err_total",
-      0.5171
+      0.6874
     ],
     [
-      "ae_err_service_-",
-      0.5036
+      "service_-",
+      0.5589
     ],
     [
-      "dbytes",
-      0.3101
-    ],
-    [
-      "ae_err_sttl",
-      0.2809
+      "ae_z6",
+      0.3005
     ],
     [
       "ct_srv_dst",
-      0.2787
-    ],
-    [
-      "ae_err_is_ftp_login",
-      0.2593
-    ],
-    [
-      "ae_z9",
-      0.2397
-    ],
-    [
-      "ae_err_dur",
-      0.2009
-    ],
-    [
-      "ae_err_Djit",
-      0.1992
-    ],
-    [
-      "smeansz",
-      0.1895
-    ],
-    [
-      "ct_srv_src",
-      0.1533
-    ],
-    [
-      "ae_err_state_FIN",
-      0.1419
+      0.2666
     ],
     [
       "ae_err_ct_srv_dst",
-      0.1282
+      0.2613
+    ],
+    [
+      "ae_err_ct_state_ttl",
+      0.241
+    ],
+    [
+      "ae_err_service_ftp",
+      0.2119
+    ],
+    [
+      "dbytes",
+      0.2056
+    ],
+    [
+      "ae_err_ct_dst_src_ltm",
+      0.1962
+    ],
+    [
+      "smeansz",
+      0.1872
+    ],
+    [
+      "ae_err_dttl",
+      0.1856
+    ],
+    [
+      "ae_err_dmeansz",
+      0.1835
+    ],
+    [
+      "ae_err_ct_srv_src",
+      0.1792
     ]
   ],
-  "fused_ae_feature_share_of_total_abs_shap": 0.4792,
+  "fused_ae_feature_share_of_total_abs_shap": 0.4806,
   "fused_ae_total_error_rank": 3,
   "fused_n_ae_features_in_top15": 9
 }

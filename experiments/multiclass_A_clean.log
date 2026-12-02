@@ -1,0 +1,10 @@
+[    4.6s] A_clean: removed 20,851 test rows also in training: {'Generic': 9183, 'Normal': 4399, 'DoS': 2198, 'Exploits': 2114, 'Reconnaissance': 1539, 'Fuzzers': 956, 'Analysis': 248, 'Backdoor': 127, 'Shellcode': 84, 'Worms': 3}
+[    5.1s] setup A_clean: train (96822, 64), test (61481, 64)
+[    5.2s] classes ['Analysis', 'Backdoor', 'DoS', 'Exploits', 'Fuzzers', 'Generic', 'Normal', 'Reconnaissance', 'Shellcode', 'Worms']; fit rows 82,299, validation rows 14,523
+[    5.2s] training class counts: {'Analysis': 1119, 'Backdoor': 1121, 'DoS': 3369, 'Exploits': 19360, 'Fuzzers': 14082, 'Generic': 1800, 'Normal': 48894, 'Reconnaissance': 6000, 'Shellcode': 954, 'Worms': 123}
+[   44.6s] seed 0: test macro-F1 weighted 0.531, +class scaling 0.525 (val {'weighted': 0.5805, 'weighted+cs': 0.5997})
+[   76.5s] seed 1: test macro-F1 weighted 0.529, +class scaling 0.532 (val {'weighted': 0.5857, 'weighted+cs': 0.6047})
+[  108.6s] seed 2: test macro-F1 weighted 0.534, +class scaling 0.531 (val {'weighted': 0.5784, 'weighted+cs': 0.6021})
+[  108.6s] weighted: macro-F1 {'mean': 0.5313, 'std': 0.0021}, per-class recall {'Analysis': 0.3038, 'Backdoor': 0.6484, 'DoS': 0.2886, 'Exploits': 0.7264, 'Fuzzers': 0.7456, 'Generic': 0.9573, 'Normal': 0.647, 'Reconnaissance': 0.8479, 'Shellcode': 0.8333, 'Worms': 0.561}
+[  108.6s] weighted+cs: macro-F1 {'mean': 0.5292, 'std': 0.0032}, per-class recall {'Analysis': 0.0047, 'Backdoor': 0.9539, 'DoS': 0.3012, 'Exploits': 0.7163, 'Fuzzers': 0.7874, 'Generic': 0.9482, 'Normal': 0.6276, 'Reconnaissance': 0.8251, 'Shellcode': 0.6893, 'Worms': 0.5529}
+[  108.6s] wrote /home/wissam/xgboost-network-instrusion-detection/experiments/multiclass_results_A_clean.json
