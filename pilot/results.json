@@ -1,0 +1,174 @@
+{
+  "data": {
+    "train_rows_raw": 175341,
+    "train_rows_dedup": 96822,
+    "test_rows": 82332,
+    "n_features": 34,
+    "train_class_counts": {
+      "Normal": 48894,
+      "Exploits": 19360,
+      "Fuzzers": 14082,
+      "Reconnaissance": 6000,
+      "DoS": 3369,
+      "Generic": 1800,
+      "Backdoor": 1121,
+      "Analysis": 1119,
+      "Shellcode": 954,
+      "Worms": 123
+    }
+  },
+  "ae_train_seconds": 3.6,
+  "ae_only_binary": {
+    "roc_auc": 0.8553,
+    "macro_f1@p95": 0.7647,
+    "attack_recall@p95": 0.6806,
+    "normal_false_alarm_rate@p95": 0.132
+  },
+  "binary": {
+    "logreg_raw": {
+      "accuracy": 0.7952,
+      "macro_f1": 0.7805,
+      "roc_auc": 0.9119,
+      "attack_recall": 0.9577,
+      "false_alarm_rate": 0.4038,
+      "fit_seconds": 7.1
+    },
+    "rf_raw": {
+      "accuracy": 0.8412,
+      "macro_f1": 0.831,
+      "roc_auc": 0.9781,
+      "attack_recall": 0.9869,
+      "false_alarm_rate": 0.3373,
+      "fit_seconds": 3.7
+    },
+    "rf_hybrid": {
+      "accuracy": 0.8383,
+      "macro_f1": 0.8277,
+      "roc_auc": 0.9744,
+      "attack_recall": 0.987,
+      "false_alarm_rate": 0.3438,
+      "fit_seconds": 4.7
+    },
+    "xgb_raw": {
+      "accuracy": 0.8325,
+      "macro_f1": 0.8206,
+      "roc_auc": 0.978,
+      "attack_recall": 0.9898,
+      "false_alarm_rate": 0.3602,
+      "fit_seconds": 2.3
+    },
+    "xgb_hybrid": {
+      "accuracy": 0.8313,
+      "macro_f1": 0.8192,
+      "roc_auc": 0.9774,
+      "attack_recall": 0.9899,
+      "false_alarm_rate": 0.3629,
+      "fit_seconds": 2.7
+    }
+  },
+  "multiclass": {
+    "xgb_raw": {
+      "accuracy": 0.6974,
+      "macro_f1": 0.5,
+      "per_class_recall": {
+        "Analysis": 0.433,
+        "Backdoor": 0.53,
+        "DoS": 0.113,
+        "Exploits": 0.633,
+        "Fuzzers": 0.714,
+        "Generic": 0.974,
+        "Normal": 0.632,
+        "Reconnaissance": 0.823,
+        "Shellcode": 0.799,
+        "Worms": 0.432
+      },
+      "fit_seconds": 20.1
+    },
+    "xgb_hybrid": {
+      "accuracy": 0.6962,
+      "macro_f1": 0.4995,
+      "per_class_recall": {
+        "Analysis": 0.408,
+        "Backdoor": 0.581,
+        "DoS": 0.108,
+        "Exploits": 0.626,
+        "Fuzzers": 0.708,
+        "Generic": 0.973,
+        "Normal": 0.634,
+        "Reconnaissance": 0.82,
+        "Shellcode": 0.751,
+        "Worms": 0.432
+      },
+      "fit_seconds": 26.2
+    }
+  },
+  "zero_day": {
+    "Shellcode": {
+      "test_rows": 378,
+      "xgb_raw_recall": 0.9735,
+      "xgb_hybrid_recall": 0.9709,
+      "ae_only_recall@p95": 0.0
+    },
+    "Backdoor": {
+      "test_rows": 583,
+      "xgb_raw_recall": 1.0,
+      "xgb_hybrid_recall": 1.0,
+      "ae_only_recall@p95": 0.9177
+    },
+    "Worms": {
+      "test_rows": 44,
+      "xgb_raw_recall": 1.0,
+      "xgb_hybrid_recall": 1.0,
+      "ae_only_recall@p95": 0.1591
+    },
+    "Analysis": {
+      "test_rows": 677,
+      "xgb_raw_recall": 0.9985,
+      "xgb_hybrid_recall": 1.0,
+      "ae_only_recall@p95": 0.9217
+    },
+    "Reconnaissance": {
+      "test_rows": 3496,
+      "xgb_raw_recall": 0.9411,
+      "xgb_hybrid_recall": 0.9594,
+      "ae_only_recall@p95": 0.117
+    }
+  },
+  "recall_at_fixed_false_alarm": {
+    "xgb_raw": {
+      "fpr_1pct": 0.8419,
+      "fpr_5pct": 0.8969
+    },
+    "xgb_hybrid": {
+      "fpr_1pct": 0.8368,
+      "fpr_5pct": 0.8916
+    },
+    "ae_only": {
+      "fpr_1pct": 0.3943,
+      "fpr_5pct": 0.5988
+    }
+  },
+  "zero_day_one_family_known": {
+    "Generic": {
+      "xgb_raw_unseen_recall": 0.5185,
+      "xgb_raw_false_alarm": 0.0046,
+      "xgb_hybrid_unseen_recall": 0.5007,
+      "xgb_hybrid_false_alarm": 0.0077,
+      "ae_only_unseen_recall@p95": 0.4702
+    },
+    "Exploits": {
+      "xgb_raw_unseen_recall": 0.8067,
+      "xgb_raw_false_alarm": 0.0632,
+      "xgb_hybrid_unseen_recall": 0.806,
+      "xgb_hybrid_false_alarm": 0.0602,
+      "ae_only_unseen_recall@p95": 0.7381
+    },
+    "DoS": {
+      "xgb_raw_unseen_recall": 0.8188,
+      "xgb_raw_false_alarm": 0.033,
+      "xgb_hybrid_unseen_recall": 0.8126,
+      "xgb_hybrid_false_alarm": 0.03,
+      "ae_only_unseen_recall@p95": 0.6705
+    }
+  }
+}

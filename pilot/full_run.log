@@ -1,0 +1,12 @@
+[  11.7s] read train-00000-of-00002.parquet: 1,067,840 rows after dedup, 383,864 after sampling normals
+[  22.3s] read train-00001-of-00002.parquet: 498,433 rows after dedup, 199,545 after sampling normals
+[  23.7s] total after global dedup: 583,310 rows
+[  23.8s] train classes {'Normal': 339221, 'Exploits': 4040, 'Fuzzers': 3911, 'Generic': 1896, 'Reconnaissance': 1395, 'DoS': 823, 'Analysis': 299, 'Backdoor': 297, 'Shellcode': 223, 'Worms': 24}
+[  23.8s] test classes  {'Normal': 189993, 'Exploits': 12794, 'Generic': 9082, 'Fuzzers': 8947, 'Reconnaissance': 4941, 'DoS': 2694, 'Analysis': 1071, 'Backdoor': 903, 'Shellcode': 674, 'Worms': 82}
+[  25.5s] encoded: train (352129, 83), test (231181, 83)
+[  25.6s] autoencoder rows 100,000; classifier rows 252,129
+[  36.8s] seed 0: autoencoder trained
+[  76.7s] seed 0 xgb     : {'roc_auc': 0.9965, 'pr_auc': 0.9807, 'recall@1pct_fa': 0.8776, 'recall@5pct_fa': 1.0}
+[  76.7s] seed 0 xgb+ae  : {'roc_auc': 0.9954, 'pr_auc': 0.9704, 'recall@1pct_fa': 0.8594, 'recall@5pct_fa': 1.0}
+[  76.7s] seed 0 mlp     : {'roc_auc': 0.9966, 'pr_auc': 0.9832, 'recall@1pct_fa': 0.8669, 'recall@5pct_fa': 0.9999}
+[  76.7s] seed 0 ae_only : {'roc_auc': 0.9839, 'pr_auc': 0.895, 'recall@1pct_fa': 0.3719, 'recall@5pct_fa': 0.9991}

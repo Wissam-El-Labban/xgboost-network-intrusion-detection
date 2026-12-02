@@ -1,0 +1,9 @@
+[   8.3s] A. MLP alone:        {'macro_f1': 0.8111, 'roc_auc': 0.9682, 'false_alarm@0.5': 0.3746, 'recall@5pct_false_alarm': 0.8417}
+[  10.4s] A. XGBoost alone:    {'macro_f1': 0.8206, 'roc_auc': 0.978, 'false_alarm@0.5': 0.3602, 'recall@5pct_false_alarm': 0.8969}
+[  22.5s] B. autoencoder trained (60 epochs), final mse 0.0957
+[  32.2s] B. XGB + improved AE: {'macro_f1': 0.8109, 'roc_auc': 0.9752, 'false_alarm@0.5': 0.3801, 'recall@5pct_false_alarm': 0.8723}
+[  32.3s] B. AE alone:         {'macro_f1': 0.3194, 'roc_auc': 0.897, 'false_alarm@0.5': 0.0, 'recall@5pct_false_alarm': 0.6697}
+[  38.0s] C. only Generic known -> unseen-attack recall @5% false alarms: {'xgb': 0.6954, 'xgb+ae': 0.6837, 'mlp': 0.6072, 'ae_only': 0.4513}
+[  49.0s] C. only Exploits known -> unseen-attack recall @5% false alarms: {'xgb': 0.7978, 'xgb+ae': 0.7694, 'mlp': 0.7844, 'ae_only': 0.7247}
+[  56.8s] C. only DoS known -> unseen-attack recall @5% false alarms: {'xgb': 0.8422, 'xgb+ae': 0.8087, 'mlp': 0.6523, 'ae_only': 0.6589}
+[  56.8s] done, wrote /home/wissam/ml-project/pilot/nn_results.json

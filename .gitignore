@@ -1,0 +1,7 @@
+# Full UNSW-NB15 dataset (two files over GitHub's 100 MB limit).
+# Download from the Hugging Face dataset Mouwiya/UNSW-NB15 into data/full/.
+data/full/*.parquet
+
+# Python environments and caches
+.venv/
+__pycache__/

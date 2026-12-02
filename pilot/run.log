@@ -1,0 +1,27 @@
+[19:01:41] train 175341 -> 96822 after dedup, test 82332
+[19:01:41] encoded feature matrix: 64 columns
+[19:01:41] training autoencoder on 24447 normal rows
+[19:01:43]   AE epoch 5: mse 0.2701
+[19:01:44]   AE epoch 10: mse 0.1385
+[19:01:44]   AE epoch 15: mse 0.0754
+[19:01:45]   AE epoch 20: mse 0.0552
+[19:01:45]   AE epoch 25: mse 0.0424
+[19:01:45] AE-only: {'roc_auc': 0.8553, 'macro_f1@p95': 0.7647, 'attack_recall@p95': 0.6806, 'normal_false_alarm_rate@p95': np.float64(0.132)}
+[19:01:45] classifier training rows: 72375
+[19:01:52] binary logreg_raw: {'accuracy': 0.7952, 'macro_f1': 0.7805, 'roc_auc': 0.9119, 'attack_recall': 0.9577, 'false_alarm_rate': np.float64(0.4038), 'fit_seconds': 7.1}
+[19:01:56] binary rf_raw: {'accuracy': 0.8412, 'macro_f1': 0.831, 'roc_auc': 0.9781, 'attack_recall': 0.9869, 'false_alarm_rate': np.float64(0.3373), 'fit_seconds': 3.7}
+[19:02:01] binary rf_hybrid: {'accuracy': 0.8383, 'macro_f1': 0.8277, 'roc_auc': 0.9744, 'attack_recall': 0.987, 'false_alarm_rate': np.float64(0.3438), 'fit_seconds': 4.7}
+[19:02:03] binary xgb_raw: {'accuracy': 0.8325, 'macro_f1': 0.8206, 'roc_auc': 0.978, 'attack_recall': 0.9898, 'false_alarm_rate': np.float64(0.3602), 'fit_seconds': 2.3}
+[19:02:06] binary xgb_hybrid: {'accuracy': 0.8313, 'macro_f1': 0.8192, 'roc_auc': 0.9774, 'attack_recall': 0.9899, 'false_alarm_rate': np.float64(0.3629), 'fit_seconds': 2.7}
+[19:02:26] multiclass xgb_raw: macro_f1 0.5
+[19:02:52] multiclass xgb_hybrid: macro_f1 0.4995
+[19:02:57] zero-day Shellcode: {'test_rows': 378, 'xgb_raw_recall': 0.9735, 'xgb_hybrid_recall': 0.9709, 'ae_only_recall@p95': 0.0}
+[19:03:02] zero-day Backdoor: {'test_rows': 583, 'xgb_raw_recall': 1.0, 'xgb_hybrid_recall': 1.0, 'ae_only_recall@p95': 0.9177}
+[19:03:06] zero-day Worms: {'test_rows': 44, 'xgb_raw_recall': 1.0, 'xgb_hybrid_recall': 1.0, 'ae_only_recall@p95': 0.1591}
+[19:03:11] zero-day Analysis: {'test_rows': 677, 'xgb_raw_recall': 0.9985, 'xgb_hybrid_recall': 1.0, 'ae_only_recall@p95': 0.9217}
+[19:03:15] zero-day Reconnaissance: {'test_rows': 3496, 'xgb_raw_recall': 0.9411, 'xgb_hybrid_recall': 0.9594, 'ae_only_recall@p95': 0.117}
+[19:03:20] recall @ fixed FPR: {'xgb_raw': {'fpr_1pct': 0.8419, 'fpr_5pct': 0.8969}, 'xgb_hybrid': {'fpr_1pct': 0.8368, 'fpr_5pct': 0.8916}, 'ae_only': {'fpr_1pct': 0.3943, 'fpr_5pct': 0.5988}}
+[19:03:22] only Generic known: {'xgb_raw_unseen_recall': 0.5185, 'xgb_raw_false_alarm': 0.0046, 'xgb_hybrid_unseen_recall': 0.5007, 'xgb_hybrid_false_alarm': 0.0077, 'ae_only_unseen_recall@p95': 0.4702}
+[19:03:25] only Exploits known: {'xgb_raw_unseen_recall': 0.8067, 'xgb_raw_false_alarm': 0.0632, 'xgb_hybrid_unseen_recall': 0.806, 'xgb_hybrid_false_alarm': 0.0602, 'ae_only_unseen_recall@p95': 0.7381}
+[19:03:28] only DoS known: {'xgb_raw_unseen_recall': 0.8188, 'xgb_raw_false_alarm': 0.033, 'xgb_hybrid_unseen_recall': 0.8126, 'xgb_hybrid_false_alarm': 0.03, 'ae_only_unseen_recall@p95': 0.6705}
+[19:03:28] wrote /home/wissam/ml-project/pilot/results.json
