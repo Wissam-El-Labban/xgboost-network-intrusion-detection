@@ -1,19 +1,22 @@
 """Final binary experiment: XGBoost, the autoencoder, and how to combine them.
 
 Usage:  python experiments/final_run.py --setup A     (official split, ~5 min)
+        python experiments/final_run.py --setup A_clean  (A minus test rows also in training)
         python experiments/final_run.py --setup B     (time-based split, ~10 min)
         python experiments/final_run.py --setup B_nottl  (B without TTL features, ~10 min)
 
 Per seed (0, 1, 2):
   * detectors (autoencoder, Isolation Forest) train on normal "det" rows only
-  * supervised models (XGBoost, XGBoost + AE features, MLP) train on "clf" rows
+  * supervised models (XGBoost, XGBoost + AE features, Random Forest, Random Forest +
+    AE features, Logistic Regression, MLP) train on "clf" rows
   * thresholds come from held-out "val" normal rows (main result) and, for comparison
     with the Phase 2 pilot, from the normal test rows ("oracle")
   * known test:  all attack families seen in training
   * unseen test: supervised part trained on Normal + ONE family, recall on the others
   * OR rule:     alarm if XGBoost OR the detector is extreme; XGBoost gets a share
                  of 0.5 / 0.7 / 0.9 of the false-alarm budget, the detector the rest
-Outputs: experiments/results_{A,B}.json, experiments/scores_{A,B}.npz (seed 0 test scores)
+  * default threshold: accuracy, macro-F1, false alarms and confusion matrix at p >= 0.5
+Outputs: experiments/results_<setup>.json, experiments/scores_<setup>.npz (seed 0 test scores)
 """
 import argparse
 import gc
@@ -22,20 +25,24 @@ import time
 from pathlib import Path
 
 import numpy as np
-from sklearn.ensemble import IsolationForest
+from sklearn.ensemble import IsolationForest, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from common import (KNOWN_FAMILIES, ROOT, ae_outputs, auc_scores, evaluate, load, log, make_xgb,  # noqa: E402
                     or_alarms, save_json, single_alarms, split_rows, summarize, train_ae, train_mlp)
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--setup", choices=["A", "B", "B_nottl"], required=True)
+ap.add_argument("--setup", choices=["A", "A_clean", "B", "B_nottl"], required=True)
 ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
 args = ap.parse_args()
 SETUP = args.setup
-CFG = {"A": dict(det_rows=None, ae_epochs=60, ae_batch=256, n_trees=300),
-       "B": dict(det_rows=100_000, ae_epochs=20, ae_batch=512, n_trees=400)}[SETUP[0]]
+CFG = {"A": dict(det_rows=None, ae_epochs=60, ae_batch=256, n_trees=300, rf_max_samples=None),
+       "B": dict(det_rows=100_000, ae_epochs=20, ae_batch=512, n_trees=400, rf_max_samples=0.5)}[SETUP[0]]
 SHARES = [0.5, 0.7, 0.9]
+SUPERVISED = ["xgb", "xgb+ae_feat", "rf", "rf+ae_feat", "logreg", "mlp"]
+SINGLE_MODELS = SUPERVISED + ["ae", "iforest"]
 OUT = ROOT / "experiments" / f"results_{SETUP}.json"
 
 d = load(SETUP)
@@ -48,6 +55,27 @@ log(f"rows: detector {det.sum():,} (normal only), validation {val.sum():,} "
     f"({val_normal.sum():,} normal), classifier {clf.sum():,}, test {len(y_te):,}")
 
 
+def make_rf(seed):
+    """Pilot settings (pilot/pilot.py). max_samples keeps setup B's fits fast."""
+    return RandomForestClassifier(n_estimators=100, max_depth=20, min_samples_leaf=2, n_jobs=8,
+                                  class_weight="balanced_subsample", random_state=seed,
+                                  max_samples=CFG["rf_max_samples"])
+
+
+def default_threshold(s):
+    """Metrics at the default 0.5 probability threshold (supervised models, known test)."""
+    out = {}
+    for name in SUPERVISED:
+        pred = (s[name][1] >= 0.5).astype(int)
+        tn, fp, fn, tp = confusion_matrix(y_te, pred, labels=[0, 1]).ravel()
+        out[name] = {"accuracy": round(float(accuracy_score(y_te, pred)), 4),
+                     "macro_f1": round(float(f1_score(y_te, pred, average="macro")), 4),
+                     "attack_recall": round(float(tp / (tp + fn)), 4),
+                     "false_alarm_rate": round(float(fp / (fp + tn)), 4),
+                     "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)}
+    return out
+
+
 def timed(fn):
     t = time.time()
     r = fn()
@@ -57,7 +85,7 @@ def timed(fn):
 def score_table(s, positives):
     """{model: metrics} for single scores and OR rules. s[name] = (val_normal_scores, test_scores)."""
     row = {}
-    for name in ["xgb", "xgb+ae_feat", "mlp", "ae", "iforest"]:
+    for name in SINGLE_MODELS:
         if name in s:
             row[name] = evaluate(*single_alarms(s[name][0], s[name][1], test_normal), positives, test_normal)
     for det_name in ["ae", "iforest"]:
@@ -93,7 +121,7 @@ def per_family(s, budget=0.05):
     return out
 
 
-runs = {"known": [], "unseen": {k: [] for k in KNOWN_FAMILIES}, "auc": [], "times": [],
+runs = {"default_threshold": [], "known": [], "unseen": {k: [] for k in KNOWN_FAMILIES}, "auc": [], "times": [],
         "sources_known": [], "sources_unseen": {k: [] for k in KNOWN_FAMILIES}, "per_family": []}
 
 for seed in args.seeds:
@@ -132,6 +160,21 @@ for seed in args.seeds:
         out["mlp"] = (mlp(Xv[vn]), p_te)
         if tag == "known":
             times["mlp_fit"], times["mlp_predict_test"] = t_fit, t_pred
+        rf, t_fit = timed(lambda: make_rf(seed).fit(Xc[mask], yc[mask]))
+        p_te, t_pred = timed(lambda: rf.predict_proba(X_te)[:, 1])
+        out["rf"] = (rf.predict_proba(Xv[vn])[:, 1], p_te)
+        if tag == "known":
+            times["rf_fit"], times["rf_predict_test"] = t_fit, t_pred
+        del rf
+        rf = make_rf(seed).fit(Hc[mask], yc[mask])
+        out["rf+ae_feat"] = (rf.predict_proba(Hv[vn])[:, 1], rf.predict_proba(Ht)[:, 1])
+        del rf
+        lr, t_fit = timed(lambda: LogisticRegression(max_iter=2000, class_weight="balanced").fit(Xc[mask], yc[mask]))
+        p_te, t_pred = timed(lambda: lr.predict_proba(X_te)[:, 1])
+        out["logreg"] = (lr.predict_proba(Xv[vn])[:, 1], p_te)
+        if tag == "known":
+            times["logreg_fit"], times["logreg_predict_test"] = t_fit, t_pred
+        gc.collect()
         out["ae"] = (s_ae_val[vn], s_ae_te)
         out["iforest"] = (s_if_val[vn], s_if_te)
         return out
@@ -140,6 +183,7 @@ for seed in args.seeds:
     s = supervised(np.ones(len(yc), bool), "known")
     attacks = y_te == 1
     runs["known"].append(score_table(s, attacks))
+    runs["default_threshold"].append(default_threshold(s))
     runs["auc"].append({k: auc_scores(v[1], y_te) for k, v in s.items()})
     runs["sources_known"].append(alarm_sources(s, attacks))
     runs["per_family"].append(per_family(s))
@@ -147,7 +191,9 @@ for seed in args.seeds:
     k = runs["known"][-1]
     log(f"seed {seed} known  (val recall@1% | @5%): " + ", ".join(
         f"{n} {k[n]['val_recall@1pct']:.3f}|{k[n]['val_recall@5pct']:.3f}"
-        for n in ["xgb", "ae", "xgb|ae@0.5", "xgb|ae@0.9", "xgb+ae_feat", "mlp"]))
+        for n in ["xgb", "ae", "xgb|ae@0.5", "xgb|ae@0.9", "xgb+ae_feat", "rf", "rf+ae_feat", "logreg", "mlp"]))
+    log(f"seed {seed} default 0.5 threshold (macro-F1 / false alarms): " + ", ".join(
+        f"{n} {v['macro_f1']:.3f}/{v['false_alarm_rate']:.3f}" for n, v in runs["default_threshold"][-1].items()))
     if seed == args.seeds[0]:
         np.savez_compressed(ROOT / "experiments" / f"scores_{SETUP}.npz", y_test=y_te, cat_test=cat_te,
                             **{f"test_{n}": v[1] for n, v in s.items()},
@@ -165,7 +211,7 @@ for seed in args.seeds:
         u = runs["unseen"][fam][-1]
         log(f"seed {seed} only {fam:8s} known (val recall@5%): " + ", ".join(
             f"{n} {u[n]['val_recall@5pct']:.3f}" for n in ["xgb", "ae", "xgb|ae@0.5", "xgb|ae@0.7",
-                                                            "xgb|ae@0.9", "xgb|iforest@0.5", "xgb+ae_feat", "mlp"]))
+                                                            "xgb|ae@0.9", "xgb|iforest@0.5", "xgb+ae_feat", "rf", "logreg", "mlp"]))
         del s
         gc.collect()
     del Hc, Hv, Ht, ae
@@ -182,7 +228,9 @@ results = {
               "rows": {"detector": int(det.sum()), "validation": int(val.sum()),
                        "validation_normal": int(val_normal.sum()), "classifier": int(clf.sum()),
                        "test": int(len(y_te))},
-              "n_features": int(X_tr.shape[1]), "config": CFG},
+              "n_features": int(X_tr.shape[1]), "config": CFG,
+              "removed_test_overlap": d.get("removed_test_overlap")},
+    "default_threshold": summarize(runs["default_threshold"]),
     "known": summarize(runs["known"]),
     "unseen": {f: summarize(v) for f, v in runs["unseen"].items()},
     "unseen_average": summarize(unseen_avg),

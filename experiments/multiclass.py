@@ -1,12 +1,17 @@
-"""Multiclass (Normal + 9 attack families) on the official split (setup A).
+"""Multiclass (Normal + 9 attack families).
+
+Usage:  python experiments/multiclass.py --setup {A,A_clean,B,B_nottl}
 
 Pilot result: macro-F1 about 0.50, DoS recall about 11%. Tested here, 3 seeds:
   weighted     XGBoost with balanced per-sample class weights (as pilot/pilot.py)
   weighted+cs  same model, then per-class probability scaling: each class's
                probability is multiplied by a weight chosen on held-out validation
                rows (coordinate search, 2 passes) to maximize validation macro-F1
-Output: experiments/multiclass_results.json
+Setup B note: the January training session has very few rare-family flows (e.g. 24 Worms),
+so rare-class recall on B rests on a handful of training examples.
+Output: experiments/multiclass_results_<setup>.json
 """
+import argparse
 import sys
 from pathlib import Path
 
@@ -15,13 +20,17 @@ from sklearn.metrics import confusion_matrix, f1_score, recall_score
 from sklearn.utils.class_weight import compute_sample_weight
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from common import ROOT, load_setup_a, log, make_xgb, save_json  # noqa: E402
+from common import ROOT, load, log, make_xgb, save_json  # noqa: E402
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--setup", choices=["A", "A_clean", "B", "B_nottl"], default="A")
+SETUP = ap.parse_args().setup
 
 SEEDS = [0, 1, 2]
 GRID = np.exp(np.linspace(np.log(0.2), np.log(5), 15))
 
-d = load_setup_a()
-classes = sorted(set(d["cat_train"]))
+d = load(SETUP)
+classes = sorted(set(d["cat_train"]) | set(d["cat_test"]))
 idx = {c: i for i, c in enumerate(classes)}
 y_tr = np.array([idx[c] for c in d["cat_train"]])
 y_te = np.array([idx[c] for c in d["cat_test"]])
@@ -30,7 +39,9 @@ val = np.zeros(len(y_tr), bool)
 val[rng.choice(len(y_tr), size=int(0.15 * len(y_tr)), replace=False)] = True
 X_fit, y_fit = d["X_train"][~val], y_tr[~val]
 X_val, y_val = d["X_train"][val], y_tr[val]
+train_counts = {c: int((y_tr == i).sum()) for i, c in enumerate(classes)}
 log(f"classes {classes}; fit rows {len(y_fit):,}, validation rows {len(y_val):,}")
+log(f"training class counts: {train_counts}")
 
 
 def macro_f1(y, p, w):
@@ -60,7 +71,7 @@ def report(y, pred):
 
 runs = []
 for seed in SEEDS:
-    m = make_xgb(seed, 300, objective="multi:softprob").fit(
+    m = make_xgb(seed, 300, objective="multi:softprob", num_class=len(classes)).fit(
         X_fit, y_fit, sample_weight=compute_sample_weight("balanced", y_fit))
     p_val, p_te = m.predict_proba(X_val), m.predict_proba(d["X_test"])
     w, f_val = fit_scaling(p_val)
@@ -79,5 +90,6 @@ for model in ["weighted", "weighted+cs"]:
                       "per_class_recall_mean": {c: round(float(np.mean([r[model]["per_class_recall"][c] for r in runs])), 4)
                                                 for c in classes}}
     log(f"{model}: macro-F1 {summary[model]['macro_f1']}, per-class recall {summary[model]['per_class_recall_mean']}")
-save_json(ROOT / "experiments" / "multiclass_results.json",
-          {"classes": classes, "seeds": SEEDS, "summary": summary, "per_seed": runs})
+save_json(ROOT / "experiments" / f"multiclass_results_{SETUP}.json",
+          {"setup": SETUP, "classes": classes, "train_class_counts": train_counts, "seeds": SEEDS,
+           "summary": summary, "per_seed": runs})

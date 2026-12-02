@@ -4,8 +4,9 @@ Data handling follows the pilot scripts exactly:
   setup A  official split from the dhoogla mirror (files swapped back), dedup train,
            top-10 protocols, log1p, one-hot, StandardScaler fitted on train
            (as experiments/cascade_test.py)
-  setup B  full dataset (Mouwiya/UNSW-NB15), time-based split: train on Jan 22,
-           test on Feb 17-18; identifiers dropped, dedup, 35% of normals sampled,
+  setup B  full dataset (Mouwiya/UNSW-NB15), time-based split by capture session:
+           train on the January session (2015-01-22 11:49 to 01-23 00:25 UTC), test on the
+           February session (2015-02-18 00:23 to 12:21 UTC); identifiers dropped, dedup, 35% of normals sampled,
            top-15 categories, log1p, scaled with train stats (as pilot/full_test.py)
 
 Thresholds: every score is thresholded so that a fixed share (the false-alarm
@@ -45,11 +46,28 @@ def save_json(path, obj):
 
 
 # ---------------------------------------------------------------- data
-def load_setup_a():
-    """Official split. Returns X_train, X_test, y_train, y_test, cat_train, cat_test, feature names."""
+def row_keys(df):
+    """Hash of each row's feature values (labels excluded), for finding duplicates across files."""
+    feats = [c for c in df.columns if c not in ("attack_cat", "label")]
+    return pd.util.hash_pandas_object(df[feats].astype(str), index=False)
+
+
+def load_setup_a(clean=False):
+    """Official split. Returns X_train, X_test, y_train, y_test, cat_train, cat_test, feature names.
+
+    clean=True drops test rows whose feature values also appear in the training file
+    (about 25% of the official test set), so no record is in both.
+    """
     train = pd.read_parquet(ROOT / "data/raw/test.parquet").drop_duplicates().reset_index(drop=True)
     test = pd.read_parquet(ROOT / "data/raw/train.parquet")
     assert len(test) == 82_332, "mirror layout changed: expected the official 82,332-row test set"
+    removed = None
+    if clean:
+        overlap = row_keys(test).isin(set(row_keys(train))).to_numpy()
+        removed = {"rows": int(overlap.sum()), "by_class": test.loc[overlap, "attack_cat"].astype(str)
+                   .value_counts().to_dict()}
+        test = test[~overlap].reset_index(drop=True)
+        log(f"A_clean: removed {removed['rows']:,} test rows also in training: {removed['by_class']}")
     for d in (train, test):
         for c in CATS + ["attack_cat"]:
             d[c] = d[c].astype(str)
@@ -70,9 +88,9 @@ def load_setup_a():
         X_test=scaler.transform(Xte_df).astype("float32"),
         y_train=train["label"].to_numpy().astype("int8"), y_test=test["label"].to_numpy().astype("int8"),
         cat_train=train["attack_cat"].to_numpy(), cat_test=test["attack_cat"].to_numpy(),
-        features=list(Xtr_df.columns),
+        features=list(Xtr_df.columns), removed_test_overlap=removed,
     )
-    log(f"setup A: train {out['X_train'].shape}, test {out['X_test'].shape}")
+    log(f"setup A{'_clean' if clean else ''}: train {out['X_train'].shape}, test {out['X_test'].shape}")
     return out
 
 
@@ -97,7 +115,7 @@ def load_setup_b(normal_frac=0.35, drop_ttl=False):
         d["ct_ftp_cmd"] = pd.to_numeric(d["ct_ftp_cmd"].astype(str).str.strip(), errors="coerce")
         for c in CATS:
             d[c] = d[c].astype(str).str.strip()
-        d["is_train"] = pd.to_datetime(d.pop("Stime"), unit="s").dt.strftime("%m-%d").eq("01-22")
+        d["is_train"] = pd.to_datetime(d.pop("Stime"), unit="s").dt.month.eq(1)  # January session = train
         for c in d.columns:
             if c not in CATS + ["attack_cat", "label", "is_train"]:
                 d[c] = d[c].astype("float32").fillna(0)
@@ -152,8 +170,11 @@ def load_setup_b(normal_frac=0.35, drop_ttl=False):
 
 
 def load(setup):
-    """A = official split, B = time-based split, B_nottl = B without the TTL features."""
-    return load_setup_a() if setup == "A" else load_setup_b(drop_ttl=(setup == "B_nottl"))
+    """A = official split, A_clean = A minus test rows also in training,
+    B = time-based split, B_nottl = B without the TTL features."""
+    if setup.startswith("A"):
+        return load_setup_a(clean=(setup == "A_clean"))
+    return load_setup_b(drop_ttl=(setup == "B_nottl"))
 
 
 def split_rows(y, seed=42, det_rows=None, val_frac=0.15):
