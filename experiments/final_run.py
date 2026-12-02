@@ -4,6 +4,7 @@ Usage:  python experiments/final_run.py --setup A     (official split, ~5 min)
         python experiments/final_run.py --setup A_clean  (A minus test rows also in training)
         python experiments/final_run.py --setup B     (time-based split, ~10 min)
         python experiments/final_run.py --setup B_nottl  (B without TTL features, ~10 min)
+        python experiments/final_run.py --setup B_portable  (B on pcap-reproducible features only)
 
 Per seed (0, 1, 2):
   * detectors (autoencoder, Isolation Forest) train on normal "det" rows only
@@ -34,7 +35,7 @@ from common import (KNOWN_FAMILIES, ROOT, ae_outputs, auc_scores, evaluate, load
                     or_alarms, save_json, single_alarms, split_rows, summarize, train_ae, train_mlp)
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--setup", choices=["A", "A_clean", "B", "B_nottl"], required=True)
+ap.add_argument("--setup", choices=["A", "A_clean", "B", "B_nottl", "B_portable"], required=True)
 ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
 args = ap.parse_args()
 SETUP = args.setup

@@ -96,23 +96,37 @@ def load_setup_a(clean=False):
 
 TTL_FEATURES = {"sttl", "dttl", "ct_state_ttl"}
 
+# Features a simple pcap flow extractor can reproduce (lab/extract_flows.py), with units
+# checked against the data: dur s, bytes = IP-layer bytes, *load bits/s, *meansz bytes/packet,
+# *intpkt ms, tcprtt = synack + ackdat s. Excluded: TTL (lab artifact), Sjit/Djit (scale does
+# not match any convention we could verify), TCP window/seq numbers, L7 and ct_* window counts.
+PORTABLE = ["dur", "sbytes", "dbytes", "Spkts", "Dpkts", "Sload", "Dload", "smeansz", "dmeansz",
+            "Sintpkt", "Dintpkt", "tcprtt", "synack", "ackdat", "is_sm_ips_ports"]
 
-def load_setup_b(normal_frac=0.35, drop_ttl=False):
+
+def load_setup_b(normal_frac=0.35, drop_ttl=False, features=None):
     """Time-based split on the full dataset; fits in ~2-3 GB of RAM.
 
     drop_ttl removes the time-to-live features, a known shortcut in UNSW-NB15
     (their values reflect the lab setup: e.g. sttl 254 / 62 is almost always an attack).
+    features: optional list of numeric features to keep (proto/service/state are always kept).
+    The result also carries the encoding (mu, sd, category vocabularies) so new data can be
+    put in the same space.
     """
     skip = {"srcip", "sport", "dstip", "dsport", "Ltime"} | (TTL_FEATURES if drop_ttl else set())
     files = sorted((ROOT / "data/full").glob("train-*.parquet"))
     assert files, "data/full/*.parquet missing: run scripts/download_data.py"
     need = [c for c in pq.ParquetFile(files[0]).schema_arrow.names if c not in skip and not c.startswith("__")]
+    if features is not None:
+        need = [c for c in need if c in set(features) | set(CATS) | {"attack_cat", "label", "Stime"}]
     parts = []
     for f in files:
-        d = pq.read_table(f, columns=need, read_dictionary=CATS + ["attack_cat", "ct_ftp_cmd"]).to_pandas()
+        d = pq.read_table(f, columns=need, read_dictionary=[c for c in CATS + ["attack_cat", "ct_ftp_cmd"]
+                                                            if c in need]).to_pandas()
         d["attack_cat"] = (d["attack_cat"].astype(str).str.strip()
                            .replace({"Backdoors": "Backdoor", "None": "Normal", "nan": "Normal", "": "Normal"}))
-        d["ct_ftp_cmd"] = pd.to_numeric(d["ct_ftp_cmd"].astype(str).str.strip(), errors="coerce")
+        if "ct_ftp_cmd" in d:
+            d["ct_ftp_cmd"] = pd.to_numeric(d["ct_ftp_cmd"].astype(str).str.strip(), errors="coerce")
         for c in CATS:
             d[c] = d[c].astype(str).str.strip()
         d["is_train"] = pd.to_datetime(d.pop("Stime"), unit="s").dt.month.eq(1)  # January session = train
@@ -146,10 +160,12 @@ def load_setup_b(normal_frac=0.35, drop_ttl=False):
     num_cols = [c for c in df.columns if c not in CATS + ["attack_cat", "label", "is_train"]]
     features = list(num_cols)
     blocks = [np.log1p(df[num_cols].clip(lower=0).to_numpy(dtype="float32"))]
+    vocab = {}
     for c in CATS:
         top = pd.Series(df.loc[tr, c]).value_counts().index[:15]
         s = df[c].astype(str).where(df[c].isin(top), "other")
         dummies = pd.get_dummies(s, dtype="float32")
+        vocab[c] = [str(v) for v in dummies.columns]
         features += [f"{c}_{v}" for v in dummies.columns]
         blocks.append(dummies.to_numpy())
     del df
@@ -162,7 +178,8 @@ def load_setup_b(normal_frac=0.35, drop_ttl=False):
     X -= mu
     X /= sd
     out = dict(X_train=X[tr], X_test=X[~tr], y_train=y[tr], y_test=y[~tr],
-               cat_train=cat[tr], cat_test=cat[~tr], features=features)
+               cat_train=cat[tr], cat_test=cat[~tr], features=features,
+               encoding=dict(num_cols=num_cols, vocab=vocab, mu=mu, sd=sd))
     del X
     gc.collect()
     log(f"setup B: train {out['X_train'].shape}, test {out['X_test'].shape}")
@@ -171,10 +188,26 @@ def load_setup_b(normal_frac=0.35, drop_ttl=False):
 
 def load(setup):
     """A = official split, A_clean = A minus test rows also in training,
-    B = time-based split, B_nottl = B without the TTL features."""
+    B = time-based split, B_nottl = B without the TTL features,
+    B_portable = B on only the PORTABLE features (pcap-reproducible, see lab/)."""
     if setup.startswith("A"):
         return load_setup_a(clean=(setup == "A_clean"))
+    if setup == "B_portable":
+        return load_setup_b(drop_ttl=True, features=PORTABLE)
     return load_setup_b(drop_ttl=(setup == "B_nottl"))
+
+
+def encode_b(df, enc):
+    """Encode a raw flow DataFrame (PORTABLE columns + proto/service/state) exactly as
+    load_setup_b encoded its training data: log1p, top-15 one-hot with 'other', then (x-mu)/sd."""
+    blocks = [np.log1p(df[enc["num_cols"]].clip(lower=0).to_numpy(dtype="float32"))]
+    for c in CATS:
+        vals = df[c].astype(str).str.strip()
+        known = [v for v in enc["vocab"][c] if v != "other"]
+        s = vals.where(vals.isin(known), "other")
+        blocks.append(np.stack([(s == v).to_numpy(dtype="float32") for v in enc["vocab"][c]], axis=1))
+    X = np.hstack(blocks)
+    return ((X - enc["mu"]) / enc["sd"]).astype("float32")
 
 
 def split_rows(y, seed=42, det_rows=None, val_frac=0.15):

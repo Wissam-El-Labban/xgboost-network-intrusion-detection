@@ -12,3 +12,4 @@ huggingface_hub==2.5.0
 jupyter==1.1.1
 nbconvert==7.17.2
 ipykernel==7.3.0
+dpkt==1.9.8           # pcap parsing for the container-network lab (lab/extract_flows.py)
