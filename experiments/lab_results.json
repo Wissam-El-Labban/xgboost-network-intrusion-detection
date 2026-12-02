@@ -1,0 +1,624 @@
+{
+  "n_flows": {
+    "total": 21399,
+    "normal": 2757,
+    "attack": 18642,
+    "baseline_normal": 1085
+  },
+  "flow_counts": {
+    "Normal": 2757,
+    "c2_beacon": 45,
+    "cred_stuffing": 56,
+    "dns_tunnel": 1228,
+    "nmap_scan": 3009,
+    "slowloris": 224,
+    "ssh_bruteforce": 23,
+    "syn_flood": 14057
+  },
+  "modes": {
+    "as_is": {
+      "1pct": {
+        "scenario:c2_beacon": {
+          "xgb": 0.0,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 45,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 45,
+            "both": 0
+          }
+        },
+        "scenario:cred_stuffing": {
+          "xgb": 0.0,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 56,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 56,
+            "both": 0
+          }
+        },
+        "scenario:dns_tunnel": {
+          "xgb": 0.0171,
+          "ae": 0.7899,
+          "xgb_ae": 1.0,
+          "or@0.5": 0.0171,
+          "or@0.7": 0.0171,
+          "or@0.9": 0.0171,
+          "n_flows": 1228,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 21,
+            "both": 0
+          }
+        },
+        "scenario:nmap_scan": {
+          "xgb": 0.9993,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 0.9997,
+          "n_flows": 3009,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 2951,
+            "both": 58
+          }
+        },
+        "scenario:slowloris": {
+          "xgb": 0.8929,
+          "ae": 0.9464,
+          "xgb_ae": 0.9821,
+          "or@0.5": 0.9286,
+          "or@0.7": 0.9286,
+          "or@0.9": 0.9286,
+          "n_flows": 224,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 8,
+            "both": 200
+          }
+        },
+        "scenario:ssh_bruteforce": {
+          "xgb": 0.8696,
+          "ae": 0.9565,
+          "xgb_ae": 1.0,
+          "or@0.5": 0.9565,
+          "or@0.7": 0.9565,
+          "or@0.9": 0.9565,
+          "n_flows": 23,
+          "or@0.5_source": {
+            "xgb_only": 16,
+            "ae_only": 2,
+            "both": 4
+          }
+        },
+        "scenario:syn_flood": {
+          "xgb": 1.0,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 14057,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 0,
+            "both": 14057
+          }
+        },
+        "era:era2015": {
+          "xgb": 0.9983,
+          "ae": 0.9992,
+          "xgb_ae": 0.9998,
+          "or@0.5": 0.999,
+          "or@0.7": 0.999,
+          "or@0.9": 0.999,
+          "n_flows": 17313,
+          "or@0.5_source": {
+            "xgb_only": 16,
+            "ae_only": 2961,
+            "both": 14319
+          }
+        },
+        "era:modern": {
+          "xgb": 0.0158,
+          "ae": 0.8059,
+          "xgb_ae": 1.0,
+          "or@0.5": 0.0918,
+          "or@0.7": 0.0918,
+          "or@0.9": 0.0918,
+          "n_flows": 1329,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 122,
+            "both": 0
+          }
+        },
+        "all_attacks": {
+          "xgb": 0.9283,
+          "ae": 0.9855,
+          "xgb_ae": 0.9998,
+          "or@0.5": 0.9343,
+          "or@0.7": 0.9343,
+          "or@0.9": 0.9343,
+          "n_flows": 18642,
+          "or@0.5_source": {
+            "xgb_only": 16,
+            "ae_only": 3083,
+            "both": 14319
+          }
+        },
+        "_false_alarm": {
+          "xgb": 0.0602,
+          "ae": 0.6293,
+          "xgb_ae": 0.9543,
+          "or@0.5": 0.6884,
+          "or@0.7": 0.6888,
+          "or@0.9": 0.6892
+        }
+      },
+      "5pct": {
+        "scenario:c2_beacon": {
+          "xgb": 0.0,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 45,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 45,
+            "both": 0
+          }
+        },
+        "scenario:cred_stuffing": {
+          "xgb": 0.0,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 56,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 56,
+            "both": 0
+          }
+        },
+        "scenario:dns_tunnel": {
+          "xgb": 1.0,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 1228,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 0,
+            "both": 1228
+          }
+        },
+        "scenario:nmap_scan": {
+          "xgb": 0.9993,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 3009,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 2,
+            "both": 3007
+          }
+        },
+        "scenario:slowloris": {
+          "xgb": 0.9643,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 0.9643,
+          "n_flows": 224,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 15,
+            "both": 209
+          }
+        },
+        "scenario:ssh_bruteforce": {
+          "xgb": 0.9565,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 0.9565,
+          "n_flows": 23,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 1,
+            "both": 22
+          }
+        },
+        "scenario:syn_flood": {
+          "xgb": 1.0,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 14057,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 0,
+            "both": 14057
+          }
+        },
+        "era:era2015": {
+          "xgb": 0.9994,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 0.9995,
+          "n_flows": 17313,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 18,
+            "both": 17295
+          }
+        },
+        "era:modern": {
+          "xgb": 0.924,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 1329,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 101,
+            "both": 1228
+          }
+        },
+        "all_attacks": {
+          "xgb": 0.994,
+          "ae": 1.0,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 0.9995,
+          "n_flows": 18642,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 119,
+            "both": 18523
+          }
+        },
+        "_false_alarm": {
+          "xgb": 0.5789,
+          "ae": 0.9761,
+          "xgb_ae": 1.0,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 0.9333
+        }
+      }
+    },
+    "calibrated": {
+      "1pct": {
+        "scenario:c2_beacon": {
+          "xgb": 0.0,
+          "ae": 0.0,
+          "xgb_ae": 0.0,
+          "or@0.5": 0.0,
+          "or@0.7": 0.0,
+          "or@0.9": 0.0,
+          "n_flows": 45,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 0,
+            "both": 0
+          }
+        },
+        "scenario:cred_stuffing": {
+          "xgb": 0.0,
+          "ae": 0.0,
+          "xgb_ae": 0.0,
+          "or@0.5": 0.0,
+          "or@0.7": 0.0,
+          "or@0.9": 0.0,
+          "n_flows": 56,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 0,
+            "both": 0
+          }
+        },
+        "scenario:dns_tunnel": {
+          "xgb": 0.0,
+          "ae": 0.0171,
+          "xgb_ae": 0.0,
+          "or@0.5": 0.0171,
+          "or@0.7": 0.0171,
+          "or@0.9": 0.0171,
+          "n_flows": 1228,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 21,
+            "both": 0
+          }
+        },
+        "scenario:nmap_scan": {
+          "xgb": 0.0,
+          "ae": 0.9997,
+          "xgb_ae": 0.001,
+          "or@0.5": 0.9997,
+          "or@0.7": 0.9997,
+          "or@0.9": 0.9997,
+          "n_flows": 3009,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 3008,
+            "both": 0
+          }
+        },
+        "scenario:slowloris": {
+          "xgb": 0.875,
+          "ae": 0.9286,
+          "xgb_ae": 0.9196,
+          "or@0.5": 0.9286,
+          "or@0.7": 0.9286,
+          "or@0.9": 0.9286,
+          "n_flows": 224,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 12,
+            "both": 196
+          }
+        },
+        "scenario:ssh_bruteforce": {
+          "xgb": 0.0,
+          "ae": 0.087,
+          "xgb_ae": 0.9565,
+          "or@0.5": 0.087,
+          "or@0.7": 0.087,
+          "or@0.9": 0.087,
+          "n_flows": 23,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 2,
+            "both": 0
+          }
+        },
+        "scenario:syn_flood": {
+          "xgb": 0.0,
+          "ae": 1.0,
+          "xgb_ae": 0.0075,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 14057,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 14057,
+            "both": 0
+          }
+        },
+        "era:era2015": {
+          "xgb": 0.0113,
+          "ae": 0.9978,
+          "xgb_ae": 0.0194,
+          "or@0.5": 0.9978,
+          "or@0.7": 0.9978,
+          "or@0.9": 0.9978,
+          "n_flows": 17313,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 17079,
+            "both": 196
+          }
+        },
+        "era:modern": {
+          "xgb": 0.0,
+          "ae": 0.0158,
+          "xgb_ae": 0.0,
+          "or@0.5": 0.0158,
+          "or@0.7": 0.0158,
+          "or@0.9": 0.0158,
+          "n_flows": 1329,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 21,
+            "both": 0
+          }
+        },
+        "all_attacks": {
+          "xgb": 0.0105,
+          "ae": 0.9278,
+          "xgb_ae": 0.018,
+          "or@0.5": 0.9278,
+          "or@0.7": 0.9278,
+          "or@0.9": 0.9278,
+          "n_flows": 18642,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 17100,
+            "both": 196
+          }
+        },
+        "_false_alarm": {
+          "xgb": 0.0,
+          "ae": 0.0112,
+          "xgb_ae": 0.017,
+          "or@0.5": 0.0105,
+          "or@0.7": 0.0054,
+          "or@0.9": 0.0015
+        }
+      },
+      "5pct": {
+        "scenario:c2_beacon": {
+          "xgb": 0.0,
+          "ae": 0.0,
+          "xgb_ae": 0.0,
+          "or@0.5": 0.0,
+          "or@0.7": 0.0,
+          "or@0.9": 0.0,
+          "n_flows": 45,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 0,
+            "both": 0
+          }
+        },
+        "scenario:cred_stuffing": {
+          "xgb": 0.0,
+          "ae": 0.0,
+          "xgb_ae": 0.0,
+          "or@0.5": 0.0,
+          "or@0.7": 0.0,
+          "or@0.9": 0.0,
+          "n_flows": 56,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 0,
+            "both": 0
+          }
+        },
+        "scenario:dns_tunnel": {
+          "xgb": 0.0,
+          "ae": 0.0171,
+          "xgb_ae": 0.0,
+          "or@0.5": 0.0171,
+          "or@0.7": 0.0171,
+          "or@0.9": 0.0171,
+          "n_flows": 1228,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 21,
+            "both": 0
+          }
+        },
+        "scenario:nmap_scan": {
+          "xgb": 0.0003,
+          "ae": 0.9997,
+          "xgb_ae": 0.0013,
+          "or@0.5": 0.9997,
+          "or@0.7": 0.9997,
+          "or@0.9": 0.9997,
+          "n_flows": 3009,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 3008,
+            "both": 0
+          }
+        },
+        "scenario:slowloris": {
+          "xgb": 0.8929,
+          "ae": 0.9286,
+          "xgb_ae": 0.942,
+          "or@0.5": 0.9286,
+          "or@0.7": 0.9286,
+          "or@0.9": 0.9286,
+          "n_flows": 224,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 12,
+            "both": 196
+          }
+        },
+        "scenario:ssh_bruteforce": {
+          "xgb": 0.8696,
+          "ae": 0.2609,
+          "xgb_ae": 0.9565,
+          "or@0.5": 0.087,
+          "or@0.7": 0.9565,
+          "or@0.9": 0.9565,
+          "n_flows": 23,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 2,
+            "both": 0
+          }
+        },
+        "scenario:syn_flood": {
+          "xgb": 0.0001,
+          "ae": 1.0,
+          "xgb_ae": 0.0132,
+          "or@0.5": 1.0,
+          "or@0.7": 1.0,
+          "or@0.9": 1.0,
+          "n_flows": 14057,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 14057,
+            "both": 0
+          }
+        },
+        "era:era2015": {
+          "xgb": 0.0129,
+          "ae": 0.998,
+          "xgb_ae": 0.0244,
+          "or@0.5": 0.9978,
+          "or@0.7": 0.999,
+          "or@0.9": 0.999,
+          "n_flows": 17313,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 17079,
+            "both": 196
+          }
+        },
+        "era:modern": {
+          "xgb": 0.0,
+          "ae": 0.0158,
+          "xgb_ae": 0.0,
+          "or@0.5": 0.0158,
+          "or@0.7": 0.0158,
+          "or@0.9": 0.0158,
+          "n_flows": 1329,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 21,
+            "both": 0
+          }
+        },
+        "all_attacks": {
+          "xgb": 0.012,
+          "ae": 0.928,
+          "xgb_ae": 0.0226,
+          "or@0.5": 0.9278,
+          "or@0.7": 0.9289,
+          "or@0.9": 0.9289,
+          "n_flows": 18642,
+          "or@0.5_source": {
+            "xgb_only": 0,
+            "ae_only": 17100,
+            "both": 196
+          }
+        },
+        "_false_alarm": {
+          "xgb": 0.0413,
+          "ae": 0.0555,
+          "xgb_ae": 0.0624,
+          "or@0.5": 0.0519,
+          "or@0.7": 0.0504,
+          "or@0.9": 0.0479
+        }
+      }
+    }
+  }
+}
